@@ -1,0 +1,37 @@
+/* UniTask — features.css
+ * Styles for accounts (sign-in screen, account box) and deadline reminders (bell).
+ * Uses the design tokens defined in style.css.
+ */
+
+/* ===================== Accounts ===================== */
+body.auth-open .app { display: none; }
+.auth-screen { min-height: 100vh; display: grid; place-items: center; padding: 24px 16px; }
+.auth-card { width: 100%; max-width: 400px; padding: 28px; display: flex; flex-direction: column; gap: 10px; }
+.auth-card h1 { font-size: 24px; margin-top: 8px; }
+.auth-card .field { margin: 4px 0 0; }
+.auth-card .form-error { margin: 0; }
+.auth-brand { padding: 0; }
+.auth-switch { text-align: center; }
+.auth-card .btn-block { justify-content: center; }
+.account-box { display: flex; flex-direction: column; gap: 4px; padding: 10px 8px; border-top: 1px solid var(--border); }
+.account-email { font-weight: 600; font-size: 13.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sync-status::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 6px; background: var(--good); }
+.sync-pending::before { background: var(--warning); }
+.sync-offline::before, .sync-error::before { background: var(--critical); }
+.sync-status { color: var(--text-muted); }
+
+/* ===================== Reminders (bell) ===================== */
+.bell { position: relative; }
+.bell-badge { position: absolute; top: -2px; right: -4px; min-width: 18px; padding: 0 5px; font-size: 11px; line-height: 16px; }
+.bell-panel { position: absolute; right: 0; top: 44px; width: min(340px, calc(100vw - 32px)); max-height: 420px; overflow: auto; padding: 0; z-index: 30; box-shadow: var(--shadow-lg); }
+.bell-head { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--border); }
+.bell-clear { border: 0; background: none; color: var(--accent); padding: 0; }
+.bell-list { list-style: none; margin: 0; padding: 0; }
+.bell-list a { display: flex; flex-direction: column; gap: 2px; padding: 10px 16px; color: var(--text); border-bottom: 1px solid var(--border); }
+.bell-list a:hover { background: var(--surface-2); }
+.bell-list li.unread a { background: var(--accent-soft); }
+.bell-kind { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; color: var(--warning); }
+.bell-kind svg { width: 14px; height: 14px; }
+.bell-overdue { color: var(--critical); }
+.bell-title { font-weight: 600; font-size: 14px; }
+.bell-empty { padding: 16px; }

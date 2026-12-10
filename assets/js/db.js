@@ -17,7 +17,8 @@
 
   const S = UT.SCHEMA;
   const U = UT.U;
-  const KEY = (name) => S.storagePrefix + name;
+  let prefix = S.storagePrefix; // a signed-in user gets an own prefix (see init)
+  const KEY = (name) => prefix + name;
   /* Parent tables first: the order used for import and for docs */
   const TABLE_ORDER = ['courses', 'tasks', 'subtasks', 'classes', 'notes', 'activity'];
 
@@ -41,7 +42,7 @@
       }
     },
     remove: (k) => (ls ? ls.removeItem(k) : memory.delete(k)),
-    keys: () => (ls ? Object.keys(ls) : [...memory.keys()]).filter((k) => k.startsWith(S.storagePrefix))
+    keys: () => (ls ? Object.keys(ls) : [...memory.keys()]).filter((k) => k.startsWith(prefix))
   };
 
   /* ---------- errors ---------- */
@@ -57,6 +58,7 @@
   const cache = { tables: {}, settings: null, meta: null };
   const listeners = new Set();
   let silent = 0; // >0 while seeding/importing: no activity rows, no events
+  let mirror = null; // server sync: receives every write as an operation
 
   function readJSON(key, fallback) {
     try {
@@ -73,6 +75,8 @@
     store.set(KEY(S.settings.key), JSON.stringify(cache.settings));
     store.set(KEY('meta'), JSON.stringify(cache.meta));
   }
+  /** Hand a write to the server sync queue (bulk writes send one "replace" instead). */
+  function push(op) { if (mirror && !silent) mirror(op); }
   function emit(evt) {
     if (silent) return;
     listeners.forEach((fn) => { try { fn(evt); } catch (e) { console.error(e); } });
@@ -181,6 +185,7 @@
     });
     if (t.length > def('activity').maxRows) t.length = def('activity').maxRows;
     persist('activity');
+    push({ op: 'upsert', table: 'activity', row: clone(t[0]) });
   }
 
   /* ---------- delete planning (referential integrity) ---------- */
@@ -210,8 +215,10 @@
     TABLE_ORDER,
     get persistent() { return store.persistent; },
 
-    /** Load everything from storage. Seeds demo data on the very first run. */
+    /** Load everything from storage. Seeds demo data on the very first run.
+     *  options.prefix: storage key prefix (each account keeps its own local copy). */
     init(options = {}) {
+      prefix = options.prefix || S.storagePrefix;
       cache.meta = readJSON(KEY('meta'), null);
       TABLE_ORDER.forEach((t) => {
         const rows = readJSON(KEY(t), []);
@@ -245,6 +252,22 @@
 
     subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); },
 
+    /** fn(op) is called after every local write: { op: 'upsert' | 'delete' | 'settings' | 'replace', … } */
+    setMirror(fn) { mirror = fn; },
+
+    /** Storage key in the current namespace (for side data such as the sync queue). */
+    key: KEY,
+    /** Remove everything stored under the current namespace from this browser. */
+    clearLocal() { store.keys().forEach((k) => store.remove(k)); },
+
+    /** Replace the local copy with data loaded from the server. */
+    hydrate(data) {
+      TABLE_ORDER.forEach((t) => { cache.tables[t] = Array.isArray(data.tables[t]) ? data.tables[t] : []; });
+      cache.settings = Object.assign({}, S.settings.defaults, data.settings || {});
+      persistAll();
+      emit({ table: '*', action: 'sync' });
+    },
+
     /* --- read --- */
     all(table, { where, sort } = {}) {
       let rows = def(table) && cache.tables[table].slice();
@@ -277,6 +300,7 @@
       if (table === 'tasks') full.completedAt = full.status === 'done' ? (row.completedAt || now) : null;
       cache.tables[table].push(full);
       persist(table);
+      push({ op: 'upsert', table, row: clone(full) });
       log(table, full, 'created');
       emit({ table, action: 'insert', id });
       return clone(full);
@@ -297,6 +321,7 @@
       }
       list[i] = after;
       persist(table);
+      push({ op: 'upsert', table, row: clone(after) });
       log(table, after, action);
       emit({ table, action: 'update', id });
       return clone(after);
@@ -320,6 +345,7 @@
         touched.add(p.table);
       });
       touched.forEach(persist);
+      push({ op: 'delete', table, id }); // the server applies the same ON DELETE rules
       log(table, target, 'deleted');
       emit({ table, action: 'delete', id });
       return summarizePlan(plan);
@@ -330,6 +356,7 @@
     saveSettings(patch) {
       cache.settings = Object.assign({}, cache.settings, patch);
       store.set(KEY(S.settings.key), JSON.stringify(cache.settings));
+      push({ op: 'settings', data: DB.settings() });
       emit({ table: 'settings', action: 'update' });
       return DB.settings();
     },
@@ -358,7 +385,7 @@
         bytes: (store.get(KEY(t)) || '').length * 2 // UTF-16
       }));
       const total = store.keys().reduce((sum, k) => sum + ((store.get(k) || '').length + k.length) * 2, 0);
-      return { tables, totalBytes: total, persistent: store.persistent, meta: Object.assign({}, cache.meta) };
+      return { tables, settingsKey: KEY(S.settings.key), totalBytes: total, persistent: store.persistent, meta: Object.assign({}, cache.meta) };
     },
 
     exportData() {
@@ -398,6 +425,7 @@
         throw e;
       }
       persistAll();
+      push({ op: 'replace' });
       emit({ table: '*', action: 'import' });
     },
 
@@ -410,6 +438,7 @@
       cache.meta = { schemaVersion: S.version, createdAt: new Date().toISOString() };
       if (withDemo && UT.seedDemo) DB.withoutEvents(() => UT.seedDemo(DB));
       persistAll();
+      push({ op: 'replace' });
       emit({ table: '*', action: 'reset' });
     }
   };

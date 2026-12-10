@@ -4,35 +4,8 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
-const vm = require('node:vm');
 
-/* objects created inside the vm context have other prototypes: compare as plain JSON */
-const plain = (x) => JSON.parse(JSON.stringify(x));
-
-function loadApp() {
-  const store = new Map();
-  const localStorage = {
-    getItem: (k) => (store.has(k) ? store.get(k) : null),
-    setItem: (k, v) => store.set(k, String(v)),
-    removeItem: (k) => store.delete(k),
-    key: (i) => [...store.keys()][i],
-    get length() { return store.size; }
-  };
-  // Object.keys(localStorage) is used to list keys, so mirror entries as own props
-  const ls = new Proxy(localStorage, {
-    ownKeys: () => [...store.keys()],
-    getOwnPropertyDescriptor: (t, k) => (store.has(k) ? { enumerable: true, configurable: true, value: store.get(k) } : Reflect.getOwnPropertyDescriptor(t, k))
-  });
-  const ctx = { console, localStorage: ls, Date, Math, JSON };
-  ctx.globalThis = ctx;
-  vm.createContext(ctx);
-  for (const f of ['utils.js', 'schema.js', 'db.js', 'seed.js']) {
-    vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'assets', 'js', f), 'utf8'), ctx, { filename: f });
-  }
-  return { UT: ctx.UT, store };
-}
+const { loadApp, plain } = require('./load-app');
 
 test('first run seeds demo data that passes the integrity check', () => {
   const { UT } = loadApp();
@@ -145,4 +118,39 @@ test('export → import round-trip keeps ids and relationships; bad import chang
 test('HTML escaping prevents script injection in rendered text', () => {
   const { UT } = loadApp();
   assert.equal(UT.U.esc('<img src=x onerror=alert(1)>'), '&lt;img src=x onerror=alert(1)&gt;');
+});
+
+test('every write is mirrored to the sync queue; bulk writes send one replace', () => {
+  const { UT } = loadApp();
+  UT.DB.init({ seed: false, prefix: 'unitask.u.usr_1.' });
+  const ops = [];
+  UT.DB.setMirror((op) => ops.push(plain(op)));
+
+  const c = UT.DB.insert('courses', { name: 'Physics', color: '#123456' });
+  UT.DB.update('courses', c.id, { credits: 4 });
+  UT.DB.remove('courses', c.id);
+  UT.DB.saveSettings({ userName: 'Ruslan' });
+  assert.deepEqual(ops.map((o) => `${o.op}:${o.table || ''}`), [
+    'upsert:courses', 'upsert:activity', 'upsert:courses', 'upsert:activity', 'delete:courses', 'upsert:activity', 'settings:'
+  ]);
+  assert.equal(ops[2].row.credits, 4);
+
+  ops.length = 0;
+  UT.DB.reset({ withDemo: true });
+  assert.equal(ops.length, 1);
+  assert.equal(ops[0].op, 'replace'); // sync.js attaches DB.exportData() when it sends the batch
+  assert.ok(UT.DB.count('tasks') > 10);
+});
+
+test('each account keeps its own local copy', () => {
+  const { UT, store } = loadApp();
+  UT.DB.init({ seed: false, prefix: 'unitask.u.usr_a.' });
+  UT.DB.insert('courses', { name: 'Only A', color: '#123456' });
+  UT.DB.init({ seed: false, prefix: 'unitask.u.usr_b.' });
+  assert.equal(UT.DB.count('courses'), 0);
+  UT.DB.hydrate({ tables: { courses: [{ id: 'crs_b', name: 'B from server', color: '#654321' }] }, settings: { userName: 'B' } });
+  assert.equal(UT.DB.settings().userName, 'B');
+  assert.ok([...store.keys()].some((k) => k.startsWith('unitask.u.usr_a.')));
+  UT.DB.init({ seed: false, prefix: 'unitask.u.usr_a.' });
+  assert.equal(UT.DB.all('courses')[0].name, 'Only A');
 });

@@ -16,6 +16,7 @@
     const pref = DB.settings().theme;
     const theme = pref === 'system' ? (media.matches ? 'dark' : 'light') : pref;
     document.documentElement.setAttribute('data-theme', theme);
+    try { localStorage.setItem('unitask.theme', pref); } catch (e) { /* storage blocked */ }
   };
   media.addEventListener('change', () => { if (DB.settings().theme === 'system') UT.applyTheme(); });
 
@@ -106,11 +107,36 @@
   }
 
   /* ---------- boot ---------- */
-  function start() {
-    const { firstRun } = DB.init();
+  /** Sign in (or continue as a guest), then load the account's data. With the UniTask
+   *  server accounts are synced; without it (GitHub Pages) they live in this browser. */
+  async function initData() {
+    const server = await UT.Sync.detect();
+    const backend = server ? UT.Sync : UT.LocalAuth;
+    if (!server && !UT.LocalAuth.supported) return DB.init();
+    const account = server ? server.user : UT.LocalAuth.current();
+    let guest = false;
+    try { guest = sessionStorage.getItem('unitask.guest') === '1'; } catch (e) { /* ignore */ }
+    if (!account) {
+      if (!guest) {
+        await UT.Account.showAuthScreen(backend);
+        try { sessionStorage.setItem('unitask.guest', '1'); } catch (e) { /* ignore */ }
+      }
+      UT.Account.mountSidebar(null, backend);
+      return DB.init();
+    }
+    UT.Account.mountSidebar(account, backend);
+    if (!server) return DB.init({ prefix: `unitask.u.${account.id}.` }); // a new local account starts with the demo semester
+    DB.init({ prefix: `unitask.u.${account.id}.`, seed: false });
+    UT.Sync.start(account);
+    return { firstRun: false };
+  }
+
+  async function start() {
+    const { firstRun } = await initData();
     UT.applyTheme();
 
     DB.subscribe((evt) => {
+      if (evt.table === '*') UT.applyTheme(); // import / reset / data from the server may change the theme
       if (!current) return;
       if (evt.table === 'settings' && current === UT.pages.settings) { current.update(); return; }
       $('#page-subtitle').textContent = current.subtitle ? current.subtitle() : '';
@@ -136,6 +162,7 @@
     window.addEventListener('hashchange', route);
     initTooltip();
     route();
+    UT.Notify.start();
 
     if (firstRun) setTimeout(() => UI.toast('Welcome to UniTask! Demo data has been loaded — reset it any time in Settings.'), 400);
     if (!DB.persistent) UI.toast('Browser storage is unavailable: changes will not be saved', 'error');

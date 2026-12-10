@@ -144,7 +144,9 @@
         dayStart: '08:00',
         dayEnd: '19:00',
         upcomingDays: 7,           // dashboard horizon
-        confirmDelete: true
+        confirmDelete: true,
+        notifications: true,       // deadline reminders inside the app
+        systemNotifications: false // browser / phone notifications (needs permission)
       }
     }
   };

@@ -22,6 +22,19 @@
     setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 0);
   }
 
+  /** System (browser / phone) notifications: state + the matching buttons. */
+  function notificationControls(s) {
+    if (!UT.Notify.systemSupported()) {
+      return '<p class="small muted">System notifications need HTTPS or localhost in this browser. Reminders still appear inside the app (bell in the top bar).</p>';
+    }
+    if (s.systemNotifications && Notification.permission === 'granted') {
+      return `<p class="small text-good">${UI.icon('check')}System notifications are on</p>
+        <div class="btn-row"><button class="btn btn-ghost" data-do="notify-test">Send a test</button><button class="btn btn-ghost" data-do="notify-off">Turn off</button></div>`;
+    }
+    return `<p class="small muted">Get reminders even when UniTask is in a background tab.${Notification.permission === 'denied' ? ' <b class="text-critical">Blocked in the browser’s site settings.</b>' : ''}</p>
+      <div class="btn-row"><button class="btn btn-ghost" data-do="notify-on">${UI.icon('bell')}Turn on system notifications</button></div>`;
+  }
+
   let root = null;
   const page = {
     title: 'Settings',
@@ -68,6 +81,11 @@
             UI.toast('All data deleted', 'success');
           }
         }
+        if (act === 'notify-on') {
+          try { await UT.Notify.enableSystem(); UT.Notify.test(); } catch (ex) { UI.toast(ex.message, 'error'); }
+        }
+        if (act === 'notify-off') DB.saveSettings({ systemNotifications: false });
+        if (act === 'notify-test') UT.Notify.test();
         if (act === 'check') {
           const p = DB.integrityCheck();
           UI.toast(p.length ? `${p.length} broken reference(s) found` : 'Integrity check passed: all foreign keys are valid', p.length ? 'error' : 'success');
@@ -123,16 +141,20 @@
             </div>
             ${UI.F.checkbox('showWeekend', 'Show Saturday and Sunday in the weekly schedule', s.showWeekend)}
             ${UI.F.checkbox('confirmDelete', 'Ask for confirmation before deleting', s.confirmDelete)}
+            <h2 class="card-title mt">${UI.icon('bell')}Notifications</h2>
+            ${UI.F.checkbox('notifications', 'Deadline reminders: 1 day and 1 hour before, and when a task is overdue', s.notifications)}
+            ${notificationControls(s)}
           </section>
 
           <section class="card">
             <h2 class="card-title">${UI.icon('db')}Data & storage</h2>
-            <p class="small muted">${info.persistent ? 'Everything is stored in this browser’s <b>LocalStorage</b> — nothing is sent to a server.' : '<b class="text-critical">Storage is blocked in this browser</b> — data lives in memory and is lost when the tab closes.'}
+            <p class="small muted">${UT.Sync && UT.Sync.user ? `Signed in as <b>${esc(UT.Sync.user.email)}</b>: data is saved in the server’s <b>SQLite</b> database, and this browser keeps a copy in <b>LocalStorage</b> for instant loading and offline work.`
+    : info.persistent ? 'Everything is stored in this browser’s <b>LocalStorage</b> — nothing is sent to a server.' : '<b class="text-critical">Storage is blocked in this browser</b> — data lives in memory and is lost when the tab closes.'}
               Used: <b>${kb(info.totalBytes)}</b> of ~5 MB.</p>
             <table class="data">
               <thead><tr><th>Table</th><th>LocalStorage key</th><th class="num">Rows</th><th class="num">Size</th></tr></thead>
               <tbody>${info.tables.map((t) => `<tr><td>${esc(t.label)}</td><td><code>${esc(t.key)}</code></td><td class="num">${t.rows}</td><td class="num">${kb(t.bytes)}</td></tr>`).join('')}
-              <tr><td>Settings</td><td><code>unitask.v1.settings</code></td><td class="num">1</td><td class="num">—</td></tr></tbody>
+              <tr><td>Settings</td><td><code>${esc(info.settingsKey)}</code></td><td class="num">1</td><td class="num">—</td></tr></tbody>
             </table>
             <p class="small ${problems.length ? 'text-critical' : 'text-good'}">${UI.icon(problems.length ? 'alert' : 'check')}
               ${problems.length ? `${problems.length} broken foreign key reference(s)` : 'Referential integrity OK — every foreign key points to an existing row'} · schema v${info.meta.schemaVersion}</p>
@@ -152,7 +174,7 @@
             <h2 class="card-title">Database inspector <span class="muted small">read-only view of raw LocalStorage rows</span></h2>
             <div class="toolbar-row">
               <select id="inspect-table" aria-label="Table">${DB.TABLE_ORDER.map((t) => `<option value="${t}" ${t === inspect ? 'selected' : ''}>${t}</option>`).join('')}</select>
-              <span class="muted small">Showing ${rows.length} of ${DB.count(inspect)} rows from <code>unitask.v1.${inspect}</code></span>
+              <span class="muted small">Showing ${rows.length} of ${DB.count(inspect)} rows from <code>${esc(info.tables.find((t) => t.table === inspect).key)}</code></span>
             </div>
             <pre class="json">${esc(JSON.stringify(rows, null, 2))}</pre>
           </section>
