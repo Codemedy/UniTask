@@ -125,11 +125,14 @@
       return DB.init();
     }
     UT.Account.mountSidebar(account, backend);
-    if (!server) return DB.init({ prefix: `unitask.u.${account.id}.` }); // a new local account starts with the demo semester
-    DB.init({ prefix: `unitask.u.${account.id}.`, seed: false });
-    UT.Sync.start(account);
+    // an account starts empty: the user adds their own courses and tasks (the demo semester is for guests)
+    const { firstRun } = DB.init({ prefix: `unitask.u.${account.id}.`, seed: false });
+    if (server) UT.Sync.start(account); // a new server account is detected after loading its data (sync.js)
+    else if (firstRun) setTimeout(UT.welcomeNewAccount, 400);
     return { firstRun: false };
   }
+
+  UT.welcomeNewAccount = () => UI.toast('Welcome to UniTask! Start by adding your courses, then tasks and classes.', 'success');
 
   async function start() {
     const { firstRun } = await initData();

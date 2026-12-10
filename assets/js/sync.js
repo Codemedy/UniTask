@@ -138,8 +138,8 @@
       const text = JSON.stringify(data);
       if (text !== lastPulled) {
         lastPulled = text;
-        // a brand-new account starts with the demo semester, like the offline version
-        if (data.settings === null) DB.reset({ withDemo: true });
+        // a brand-new account starts empty; the reset also saves its settings, so it counts as set up
+        if (data.settings === null) { DB.reset({ withDemo: false }); UT.welcomeNewAccount(); }
         else DB.hydrate(data);
       }
       setStatus('synced');
