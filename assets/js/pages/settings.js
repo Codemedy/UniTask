@@ -133,6 +133,8 @@
             <div class="segmented" role="radiogroup" aria-label="Theme">
               ${theme('light', 'Light', 'sun')}${theme('dark', 'Dark', 'moon')}${theme('system', 'System', 'settings')}
             </div>
+            <h2 class="card-title mt">Language</h2>
+            ${UT.I18n.switcher('')}
             <h2 class="card-title mt">Schedule & dashboard</h2>
             <div class="grid-3">
               ${UI.F.input('time', 'dayStart', 'Day starts', s.dayStart)}

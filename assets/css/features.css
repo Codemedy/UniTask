@@ -9,6 +9,12 @@ body.auth-open .app { display: none; }
 .auth-card { width: 100%; max-width: 400px; padding: 28px; display: flex; flex-direction: column; gap: 10px; }
 .auth-card h1 { font-size: 24px; margin-top: 8px; }
 .auth-card .field { margin: 4px 0 0; }
+/* same look as the other text fields in style.css, which does not list these types */
+input[type=email], input[type=password] {
+  width: 100%; min-width: 0; padding: 8px 11px; border-radius: 10px;
+  background: var(--surface); border: 1px solid var(--border-strong); outline: none;
+  transition: border-color .15s, box-shadow .15s;
+}
 .auth-card .form-error { margin: 0; }
 .auth-brand { padding: 0; }
 .auth-switch { text-align: center; }
@@ -35,3 +41,27 @@ body.auth-open .app { display: none; }
 .bell-overdue { color: var(--critical); }
 .bell-title { font-weight: 600; font-size: 14px; }
 .bell-empty { padding: 16px; }
+
+/* ===================== Installable app (PWA) ===================== */
+.btn-install { justify-content: center; color: #fff; background: linear-gradient(135deg, #3b8ef0, #1c5cab); box-shadow: 0 6px 16px -6px rgba(42, 120, 214, .7); }
+.btn-install:hover { filter: brightness(1.06); transform: translateY(-1px); }
+.offline-pill { display: inline-flex; align-items: center; gap: 6px; margin-top: 4px; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; color: var(--warning); background: var(--warning-soft); }
+.offline-pill::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.install-hero { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
+.install-hero img { border-radius: 18px; box-shadow: var(--shadow-lg); }
+.install-hero p { margin: 2px 0 0; }
+.install-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.install-steps li { display: flex; align-items: center; gap: 10px; }
+.step-n { flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 13px; background: var(--accent-soft); color: var(--accent-strong); }
+.ios-share { width: 18px; height: 18px; fill: none; stroke: var(--accent); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vertical-align: -3px; }
+@media (display-mode: standalone) { .topbar { padding-top: max(12px, env(safe-area-inset-top)); } }
+
+/* Interface language switch (sidebar) */
+.lang-switch { display: flex; width: 100%; }
+.lang-switch button { flex: 1; justify-content: center; font-size: 12.5px; letter-spacing: .04em; }
+
+/* Per-account storage keys are long: let them wrap instead of widening Settings */
+.settings-grid > * { min-width: 0; }
+.settings-grid td code { word-break: break-all; }
+.auth-lang { margin-left: auto; }
+.auth-lang button { padding: 5px 9px; font-size: 12px; }

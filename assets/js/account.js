@@ -31,7 +31,7 @@
           root.innerHTML = `
             <form class="auth-card card" novalidate>
               <div class="brand auth-brand"><span class="brand-mark"><svg><use href="#i-check"/></svg></span>
-                <span class="brand-text">UniTask<small>Student productivity</small></span></div>
+                <span class="brand-text">UniTask<small>Student productivity</small></span>${UT.I18n.switcher('auth-lang')}</div>
               <h1>${login ? 'Sign in' : 'Create an account'}</h1>
               <p class="muted small">${backend.local
                 ? 'Accounts are stored in this browser: each account has its own tasks, schedule and notes on this device.'

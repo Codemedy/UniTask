@@ -7,7 +7,7 @@
 
   const { U, DB, UI } = UT;
   const $ = UI.$;
-  const ROUTES = ['dashboard', 'tasks', 'schedule', 'notes', 'courses', 'progress', 'settings'];
+  const ROUTES = ['dashboard', 'tasks', 'focus', 'schedule', 'calendar', 'notes', 'courses', 'grades', 'progress', 'settings'];
   let current = null;
 
   /* ---------- theme ---------- */
@@ -26,7 +26,7 @@
     async remove(table, id, label) {
       const plan = DB.previewDelete(table, id);
       const details = UI.describeDeletePlan(plan);
-      const nouns = { tasks: 'task', notes: 'note', classes: 'class', courses: 'course' };
+      const nouns = { tasks: 'task', notes: 'note', classes: 'class', courses: 'course', grades: 'mark' };
       if (DB.settings().confirmDelete || details) {
         const ok = await UI.confirm({
           title: `Delete ${nouns[table]}?`,
@@ -135,6 +135,7 @@
   UT.welcomeNewAccount = () => UI.toast('Welcome to UniTask! Start by adding your courses, then tasks and classes.', 'success');
 
   async function start() {
+    UT.I18n.start(); // before anything is drawn, so the sign-in screen is translated too
     const { firstRun } = await initData();
     UT.applyTheme();
 
@@ -164,8 +165,10 @@
 
     window.addEventListener('hashchange', route);
     initTooltip();
+    UT.Focus.init();
     route();
     UT.Notify.start();
+    UT.PWA.start();
 
     if (firstRun) setTimeout(() => UI.toast('Welcome to UniTask! Demo data has been loaded — reset it any time in Settings.'), 400);
     if (!DB.persistent) UI.toast('Browser storage is unavailable: changes will not be saved', 'error');
