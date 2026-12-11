@@ -179,7 +179,7 @@
   }
   /** Human-readable summary of a delete plan from DB.previewDelete */
   function describeDeletePlan(plan) {
-    const names = { tasks: 'task', subtasks: 'subtask', classes: 'class', notes: 'note', courses: 'course' };
+    const names = { tasks: 'task', subtasks: 'subtask', classes: 'class', notes: 'note', courses: 'course', grades: 'mark', focusSessions: 'focus session' };
     const parts = [];
     Object.entries(plan.cascade).forEach(([t, n]) => parts.push(`<li><b>${U.plural(n, names[t], t === 'classes' ? 'classes' : undefined)}</b> will also be deleted</li>`));
     Object.entries(plan.unlink).forEach(([t, n]) => parts.push(`<li>${U.plural(n, names[t], t === 'classes' ? 'classes' : undefined)} will be kept but unlinked</li>`));

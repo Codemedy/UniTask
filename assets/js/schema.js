@@ -114,6 +114,38 @@
         }
       },
 
+      /* Marks for one course: midterm, quizzes, final … Each counts `weight` % of the course grade */
+      grades: {
+        label: 'Grades',
+        idPrefix: 'grd',
+        noActivity: true,
+        fields: {
+          id:        { type: 'id' },
+          courseId:  { type: 'ref', ref: 'courses', required: true, onDelete: 'CASCADE' },
+          title:     { type: 'string', required: true, max: 80 },
+          score:     { type: 'number', required: true, min: 0, max: 100 },   // percent
+          weight:    { type: 'number', required: true, min: 0.5, max: 100, default: 10 },
+          createdAt: ts,
+          updatedAt: ts
+        }
+      },
+
+      /* Finished focus (Pomodoro) sessions — feed the study-time statistics */
+      focusSessions: {
+        label: 'Focus sessions',
+        idPrefix: 'fcs',
+        noActivity: true,
+        fields: {
+          id:        { type: 'id' },
+          taskId:    { type: 'ref', ref: 'tasks', onDelete: 'SET NULL' },
+          courseId:  { type: 'ref', ref: 'courses', onDelete: 'SET NULL' },
+          minutes:   { type: 'int', required: true, min: 1, max: 600 },
+          startedAt: { type: 'datetime', required: true },
+          createdAt: ts,
+          updatedAt: ts
+        }
+      },
+
       /* Audit log written automatically by the DB layer (feeds "Recent activity").
        * entityId is a polymorphic reference: no FK, the row survives deletion. */
       activity: {

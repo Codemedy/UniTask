@@ -79,6 +79,30 @@ CREATE TABLE notes (
 );
 CREATE INDEX idx_notes_course ON notes(course_id);
 
+-- Marks per course: score and weight in the final course grade (GPA page)
+CREATE TABLE grades (
+    id          VARCHAR(32)   PRIMARY KEY,                -- 'grd_…'
+    course_id   VARCHAR(32)   NOT NULL REFERENCES courses(id) ON DELETE CASCADE,
+    title       VARCHAR(80)   NOT NULL,
+    score       NUMERIC(5,2)  NOT NULL CHECK (score BETWEEN 0 AND 100),
+    weight      NUMERIC(5,2)  NOT NULL DEFAULT 10 CHECK (weight BETWEEN 0.5 AND 100),
+    created_at  TIMESTAMPTZ   NOT NULL DEFAULT now(),
+    updated_at  TIMESTAMPTZ   NOT NULL DEFAULT now()
+);
+CREATE INDEX idx_grades_course ON grades(course_id);
+
+-- Finished focus-timer sessions (focus statistics, activity heatmap)
+CREATE TABLE focus_sessions (
+    id          VARCHAR(32)  PRIMARY KEY,                 -- 'fcs_…'
+    task_id     VARCHAR(32)  REFERENCES tasks(id)   ON DELETE SET NULL,
+    course_id   VARCHAR(32)  REFERENCES courses(id) ON DELETE SET NULL,
+    minutes     SMALLINT     NOT NULL CHECK (minutes BETWEEN 1 AND 600),
+    started_at  TIMESTAMPTZ  NOT NULL,
+    created_at  TIMESTAMPTZ  NOT NULL DEFAULT now(),
+    updated_at  TIMESTAMPTZ  NOT NULL DEFAULT now()
+);
+CREATE INDEX idx_focus_started ON focus_sessions(started_at);
+
 -- Audit log: polymorphic reference (entity + entity_id), intentionally without FK
 CREATE TABLE activity (
     id          VARCHAR(32)     PRIMARY KEY,              -- 'act_…'

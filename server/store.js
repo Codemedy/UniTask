@@ -37,13 +37,13 @@ function open(file) {
       fields,
       defs,
       cols,
-      upsert: db.prepare(`INSERT INTO ${table} (user_id, ${cols.join(', ')}) VALUES (?, ${cols.map(() => '?').join(', ')})
+      upsert: db.prepare(`INSERT INTO ${snake(table)} (user_id, ${cols.join(', ')}) VALUES (?, ${cols.map(() => '?').join(', ')})
                           ON CONFLICT (user_id, id) DO UPDATE SET ${update.join(', ')}`),
-      remove: db.prepare(`DELETE FROM ${table} WHERE user_id = ? AND id = ?`),
-      clear: db.prepare(`DELETE FROM ${table} WHERE user_id = ?`),
+      remove: db.prepare(`DELETE FROM ${snake(table)} WHERE user_id = ? AND id = ?`),
+      clear: db.prepare(`DELETE FROM ${snake(table)} WHERE user_id = ?`),
       select: db.prepare(table === 'activity'
         ? `SELECT ${cols.join(', ')} FROM activity WHERE user_id = ? ORDER BY created_at DESC LIMIT ${ACTIVITY_LIMIT}`
-        : `SELECT ${cols.join(', ')} FROM ${table} WHERE user_id = ? ORDER BY rowid`)
+        : `SELECT ${cols.join(', ')} FROM ${snake(table)} WHERE user_id = ? ORDER BY rowid`)
     };
   });
   const trimActivity = db.prepare(`DELETE FROM activity WHERE user_id = ? AND id NOT IN

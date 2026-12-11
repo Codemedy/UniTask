@@ -17,6 +17,9 @@ erDiagram
     COURSES |o--o{ NOTES    : "groups (SET NULL)"
     TASKS   ||--o{ SUBTASKS : "contains (CASCADE)"
     TASKS   |o--o{ NOTES    : "linked to (SET NULL)"
+    COURSES ||--o{ GRADES   : "has (CASCADE)"
+    COURSES |o--o{ FOCUS_SESSIONS : "counted for (SET NULL)"
+    TASKS   |o--o{ FOCUS_SESSIONS : "worked on (SET NULL)"
     TASKS   ||..o{ ACTIVITY : "logged as (no FK)"
     NOTES   ||..o{ ACTIVITY : "logged as (no FK)"
 
@@ -70,6 +73,21 @@ erDiagram
         array tags "lower-case, unique"
         bool pinned
     }
+    GRADES {
+        string id PK "grd_…"
+        string courseId FK "→ courses.id, NOT NULL"
+        string title "NOT NULL, ≤80"
+        number score "0..100"
+        number weight "0.5..100, % of course grade"
+        datetime createdAt
+    }
+    FOCUS_SESSIONS {
+        string id PK "fcs_…"
+        string taskId FK "→ tasks.id, NULL"
+        string courseId FK "→ courses.id, NULL"
+        int minutes "1..600"
+        datetime startedAt "NOT NULL"
+    }
     ACTIVITY {
         string id PK "act_…"
         enum entity "tasks|notes|classes|courses"
@@ -103,16 +121,20 @@ erDiagram
 | `subtasks` | `unitask.v1.subtasks` | Чек-лист внутри задачи | N → 1 `tasks` (обязательно) |
 | `classes` | `unitask.v1.classes` | Пары в недельном расписании | N → 1 `courses` (обязательно) |
 | `notes` | `unitask.v1.notes` | Конспекты | N → 1 `courses`, N → 1 `tasks` (обе необязательны) |
+| `grades` | `unitask.v1.grades` | Оценки: балл и вес в итоговой оценке курса (страница Grades, GPA) | N → 1 `courses` (обязательно) |
+| `focusSessions` | `unitask.v1.focusSessions` | Завершённые сессии таймера фокуса (статистика, тепловая карта) | N → 1 `tasks`, N → 1 `courses` (обе необязательны) |
 | `activity` | `unitask.v1.activity` | Журнал действий (лента «Recent activity») | Логическая ссылка `entity + entityId`, без FK |
 | `settings` | `unitask.v1.settings` | Настройки, одна запись (singleton) | — |
 | `meta` | `unitask.v1.meta` | Версия схемы и дата создания базы | — |
 
 ### Типы связей
 
-* **1 : N обязательная.** Курс → пары (`classes.courseId NOT NULL`), задача → подзадачи (`subtasks.taskId NOT NULL`).
+* **1 : N обязательная.** Курс → пары (`classes.courseId NOT NULL`), курс → оценки (`grades.courseId NOT NULL`), задача → подзадачи (`subtasks.taskId NOT NULL`).
   Без родителя такая строка не имеет смысла.
 * **1 : N необязательная (0..1 : N).** Курс → задачи и заметки, задача → заметки. Задача «Продлить читательский билет»
   может существовать без курса.
+* **Таблицы без журнала.** `grades` и `focusSessions` помечены в схеме `noActivity`: оценки и минуты фокуса
+  не засоряют ленту «Recent activity», у них своя статистика.
 * **Полиморфная ссылка.** `activity.entity + activity.entityId` может указывать на строку любой таблицы.
   FK здесь намеренно нет: запись в журнале должна пережить удаление самой сущности.
 * **M : N отсутствует.** Теги хранятся массивом внутри заметки. При переходе на SQL их стоит вынести в таблицы
@@ -122,8 +144,8 @@ erDiagram
 
 | Удаляем… | Что происходит со связанными строками |
 |---|---|
-| курс | `classes` этого курса **удаляются** (CASCADE); `tasks` и `notes` **остаются**, но `courseId = null` (SET NULL) |
-| задачу | её `subtasks` **удаляются** (CASCADE); у `notes` обнуляется `taskId` (SET NULL) |
+| курс | `classes` и `grades` этого курса **удаляются** (CASCADE); `tasks`, `notes` и `focusSessions` **остаются**, но `courseId = null` (SET NULL) |
+| задачу | её `subtasks` **удаляются** (CASCADE); у `notes` и `focusSessions` обнуляется `taskId` (SET NULL) |
 | подзадачу, пару или заметку | ничего, зависимых строк нет |
 
 Перед удалением приложение вызывает `DB.previewDelete()` и показывает пользователю, что именно произойдёт

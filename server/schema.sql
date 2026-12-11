@@ -96,6 +96,33 @@ CREATE TABLE IF NOT EXISTS notes (
     FOREIGN KEY (user_id, task_id) REFERENCES tasks(user_id, id)       -- SET NULL: trigger below
 ) STRICT;
 
+CREATE TABLE IF NOT EXISTS grades (
+    user_id    TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    id         TEXT NOT NULL CHECK (length(id) <= 32),
+    course_id  TEXT NOT NULL,
+    title      TEXT NOT NULL CHECK (length(title) BETWEEN 1 AND 80),
+    score      REAL NOT NULL CHECK (score BETWEEN 0 AND 100),
+    weight     REAL NOT NULL CHECK (weight BETWEEN 0.5 AND 100),
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL,
+    PRIMARY KEY (user_id, id),
+    FOREIGN KEY (user_id, course_id) REFERENCES courses(user_id, id) ON DELETE CASCADE
+) STRICT;
+
+CREATE TABLE IF NOT EXISTS focus_sessions (
+    user_id    TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    id         TEXT NOT NULL CHECK (length(id) <= 32),
+    task_id    TEXT,
+    course_id  TEXT,
+    minutes    INTEGER NOT NULL CHECK (minutes BETWEEN 1 AND 600),
+    started_at TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL,
+    PRIMARY KEY (user_id, id),
+    FOREIGN KEY (user_id, task_id) REFERENCES tasks(user_id, id),      -- SET NULL: trigger below
+    FOREIGN KEY (user_id, course_id) REFERENCES courses(user_id, id)   -- SET NULL: trigger below
+) STRICT;
+
 -- Audit log: polymorphic reference (entity + entity_id), intentionally without FK
 CREATE TABLE IF NOT EXISTS activity (
     user_id    TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -122,4 +149,11 @@ CREATE TRIGGER IF NOT EXISTS courses_set_null BEFORE DELETE ON courses BEGIN
 END;
 CREATE TRIGGER IF NOT EXISTS tasks_set_null BEFORE DELETE ON tasks BEGIN
     UPDATE notes SET task_id = NULL WHERE user_id = OLD.user_id AND task_id = OLD.id;
+END;
+-- separate triggers so databases created before focus sessions existed get them too
+CREATE TRIGGER IF NOT EXISTS courses_set_null_focus BEFORE DELETE ON courses BEGIN
+    UPDATE focus_sessions SET course_id = NULL WHERE user_id = OLD.user_id AND course_id = OLD.id;
+END;
+CREATE TRIGGER IF NOT EXISTS tasks_set_null_focus BEFORE DELETE ON tasks BEGIN
+    UPDATE focus_sessions SET task_id = NULL WHERE user_id = OLD.user_id AND task_id = OLD.id;
 END;

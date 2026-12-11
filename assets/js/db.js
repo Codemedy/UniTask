@@ -19,8 +19,8 @@
   const U = UT.U;
   let prefix = S.storagePrefix; // a signed-in user gets an own prefix (see init)
   const KEY = (name) => prefix + name;
-  /* Parent tables first: the order used for import and for docs */
-  const TABLE_ORDER = ['courses', 'tasks', 'subtasks', 'classes', 'notes', 'activity'];
+  /* Parent tables first (SCHEMA lists them in that order): the order used for import and for docs */
+  const TABLE_ORDER = Object.keys(S.tables);
 
   /* ---------- storage driver: localStorage, or memory if it is blocked ---------- */
   const memory = new Map();
@@ -175,7 +175,7 @@
     return row.title || row.name || row.id;
   }
   function log(table, row, action) {
-    if (silent || table === 'activity' || table === 'subtasks') return;
+    if (silent || table === 'activity' || table === 'subtasks' || def(table).noActivity) return;
     const t = cache.tables.activity;
     t.unshift({
       id: U.uid(def('activity').idPrefix),

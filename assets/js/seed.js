@@ -102,7 +102,26 @@
         content: 'GPA ≥ 3.5\nSubmit every assignment at least one day early\nGo to the gym 3× per week' }
     ].forEach((n, i) => DB.insert('notes', Object.assign({ createdAt: ago(i * 2 + 1, 20), updatedAt: ago(i, 20 - i) }, n)));
 
-    /* 5. A bit of history for the "Recent activity" feed */
+    /* 5. Marks so far: [course, title, score %, weight %] — the finals are still to come */
+    [
+      [c.web, 'Lab 1–4', 94, 20], [c.web, 'Quiz 1', 88, 10], [c.web, 'Midterm', 91, 25],
+      [c.db, 'ER diagram lab', 85, 15], [c.db, 'SQL quiz 1', 72, 10], [c.db, 'Midterm', 78, 25],
+      [c.calc, 'Problem sets 1–6', 81, 20], [c.calc, 'Midterm', 69, 30],
+      [c.eng, 'Vocabulary tests', 96, 20], [c.eng, 'Presentation', 92, 20], [c.eng, 'Essay 1', 89, 20],
+      [c.algo, 'Linked list lab', 98, 15], [c.algo, 'Recursion exercises', 90, 10]
+    ].forEach(([courseId, title, score, weight]) => DB.insert('grades', { courseId, title, score, weight }));
+
+    /* 6. Focus sessions over the last 10 weeks (a fixed pattern, so the demo looks the same every time) */
+    const courseIds = [c.web, c.db, c.calc, c.eng, c.algo];
+    for (let day = 69; day >= 0; day--) {
+      const n = [2, 0, 1, 3, 1, 2, 0, 1, 4, 2, 1, 0, 2, 3][day % 14] - (day > 40 && day % 3 === 0 ? 1 : 0);
+      for (let k = 0; k < n; k++) {
+        const startedAt = ago(day, 9 + k * 2);
+        DB.insert('focusSessions', { courseId: courseIds[(day + k) % 5], minutes: [25, 25, 50, 45, 25][(day * 3 + k) % 5], startedAt, createdAt: startedAt });
+      }
+    }
+
+    /* 7. A bit of history for the "Recent activity" feed */
     DB.all('tasks', { where: (x) => x.status === 'done' }).forEach((x) => {
       DB.insert('activity', { entity: 'tasks', entityId: x.id, action: 'completed', label: x.title, createdAt: x.completedAt });
     });
