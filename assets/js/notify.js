@@ -50,9 +50,9 @@
 
   /* ---------- system notifications ---------- */
   const systemSupported = () => 'Notification' in window && window.isSecureContext;
-  async function showSystem(title, body, tag) {
+  async function showSystem(title, body, tag, route = 'tasks') {
     if (!systemSupported() || Notification.permission !== 'granted' || !DB.settings().systemNotifications) return;
-    const options = { body, tag, icon: 'assets/icon.svg', data: { url: location.href.split('#')[0] + '#/tasks' } };
+    const options = { body, tag, icon: 'assets/icon.svg', data: { url: `${location.href.split('#')[0]}#/${route}` } };
     try {
       // phones only allow notifications shown through the service worker
       const reg = 'serviceWorker' in navigator ? await navigator.serviceWorker.getRegistration() : null;
@@ -74,15 +74,17 @@
     save();
     renderBell();
 
+    // only the fixed text is translated here: task titles must stay as the student wrote them
+    const t = UT.I18n.t;
     if (due.length === 1) {
       const { kind, task, key } = due[0];
-      const title = `${KIND_TEXT[kind]}: ${task.title}`;
+      const title = `${t(KIND_TEXT[kind])}: ${task.title}`;
       UI.toast(title, kind === 'overdue' ? 'error' : 'info');
-      showSystem(title, `Deadline ${U.formatDate(task.dueDate)}${task.dueTime ? `, ${task.dueTime}` : ''}`, key);
+      showSystem(title, `${t('Deadline')} ${t(U.formatDate(task.dueDate))}${task.dueTime ? `, ${task.dueTime}` : ''}`, key);
     } else {
-      const text = `${U.plural(due.length, 'deadline')} need attention`;
+      const text = t(`${U.plural(due.length, 'deadline')} need attention`);
       UI.toast(text, 'error');
-      showSystem(`UniTask: ${text}`, due.map((r) => `• ${r.task.title} (${KIND_TEXT[r.kind].toLowerCase()})`).join('\n'), 'unitask-summary');
+      showSystem(`UniTask: ${text}`, due.map((r) => `• ${r.task.title} (${t(KIND_TEXT[r.kind])})`).join('\n'), 'unitask-summary');
     }
   }
 
@@ -117,6 +119,7 @@
   }
 
   UT.Notify = {
+    showSystem,
     dueReminders,
     systemSupported,
 
@@ -129,12 +132,11 @@
     },
     test() {
       UI.toast('Reminders are working', 'success');
-      showSystem('UniTask reminders are on', 'You will be notified 1 day and 1 hour before each deadline.', 'unitask-test');
+      showSystem(UT.I18n.t('UniTask reminders are on'), UT.I18n.t('You will be notified 1 day and 1 hour before each deadline.'), 'unitask-test');
     },
 
     start() {
       load();
-      if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {});
       UI.$('#bell').hidden = false;
       UI.$('#bell-btn').addEventListener('click', (e) => { e.stopPropagation(); togglePanel(UI.$('#bell-panel').hidden); });
       UI.$('#bell-panel').addEventListener('click', (e) => {
