@@ -592,7 +592,7 @@ table.data .num { text-align: right; font-variant-numeric: tabular-nums; }
 
 /* ===================== 11. Settings ===================== */
 .settings-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
-@media (max-width: 1000px) { .settings-grid { grid-template-columns: 1fr; } }
+@media (max-width: 1000px) { .settings-grid { grid-template-columns: minmax(0, 1fr); } }
 .segmented { display: inline-flex; padding: 3px; gap: 3px; border-radius: 12px; background: var(--surface-2); flex-wrap: wrap; }
 .seg-opt input { position: absolute; opacity: 0; }
 .seg-opt span { display: inline-flex; align-items: center; gap: 7px; padding: 7px 14px; border-radius: 9px; font-weight: 600; font-size: 14px; color: var(--text-2); cursor: pointer; }
@@ -611,6 +611,63 @@ pre.json {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* ===================== Sprint 2: study workspace ===================== */
+.sidebar { overflow-y: auto; }
+.eyebrow { font-size: 10.5px; font-weight: 750; letter-spacing: .08em; color: var(--text-muted); }
+.study-banner { display:flex; align-items:center; justify-content:space-between; gap:20px; padding:22px; margin-bottom:18px; border:1px solid var(--border); border-radius:var(--radius); background:linear-gradient(120deg,var(--accent-soft),var(--surface)); }
+.study-banner h3 { margin:5px 0; font-size:20px; }
+.btn-row { flex-wrap:wrap; }
+.text-button { border:0; background:transparent; padding:0; text-align:left; font-weight:650; color:var(--text); cursor:pointer; overflow-wrap:anywhere; }
+.text-button:hover { color:var(--accent); }
+.segmented button[aria-pressed=true] { background:var(--surface); box-shadow:var(--shadow-sm); color:var(--accent-strong); }
+.kanban { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; align-items:start; }
+.kanban-column { min-width:0; background:var(--surface-2); border:1px solid var(--border); border-radius:var(--radius); padding:14px; }
+.kanban-column>h2 { display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; font-size:15px; }
+.kanban-task { display:flex; flex-direction:column; align-items:flex-start; gap:12px; padding:16px; margin-bottom:12px; }
+.kanban-task:last-child { margin-bottom:0; }
+.kanban-task>.field { width:100%; margin:0; }
+.kanban-meta { display:flex; gap:8px; flex-wrap:wrap; }
+.week-controls { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:10px; }
+.planner-help { margin-bottom:18px; }
+.planner-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; align-items:start; }
+.planner-day { padding:18px; min-width:0; }
+.planner-day>header { display:flex; justify-content:space-between; align-items:center; margin-bottom:5px; }
+.planner-day h3 { font-size:18px; margin-top:4px; }
+.planner-today { border-color:var(--accent); box-shadow:0 0 0 1px var(--accent); }
+.planner-events { margin-top:14px; display:flex; flex-direction:column; gap:10px; }
+.planner-event { display:flex; flex-direction:column; gap:4px; position:relative; padding:11px; background:var(--surface-2); border-radius:9px; border-left:3px solid var(--border-strong); overflow-wrap:anywhere; }
+.study-event { background:var(--accent-soft); border-color:var(--accent); padding-right:34px; }
+.study-event>.icon-btn { position:absolute; right:3px; top:5px; }
+.planner-deadlines { border-top:1px solid var(--border); margin-top:16px; padding-top:12px; display:flex; flex-direction:column; gap:9px; }
+.planner-deadlines>.text-button { display:flex; gap:6px; font-size:12px; }
+.focus-layout { display:grid; grid-template-columns:minmax(0,1.2fr) minmax(0,1fr); gap:20px; align-items:start; }
+.focus-card { text-align:center; padding:32px; background:linear-gradient(160deg,var(--accent-soft),var(--surface) 65%); }
+.focus-card h2 { margin-top:14px; font-size:22px; overflow-wrap:anywhere; }
+.focus-clock { font-size:clamp(54px,7vw,88px); font-weight:750; letter-spacing:-.04em; font-variant-numeric:tabular-nums; margin:20px 0; line-height:1.2; }
+.focus-fields { text-align:left; max-width:420px; margin:0 auto; }
+.focus-actions { display:flex; gap:10px; flex-wrap:wrap; justify-content:center; margin:22px 0; }
+.focus-disclaimer { max-width:440px; margin:22px auto 0; line-height:1.6; }
+.focus-totals { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+.focus-totals div { display:flex; flex-direction:column; gap:5px; }
+.focus-totals b { font-size:26px; color:var(--accent-strong); }
+.focus-totals span { color:var(--text-muted); font-size:12px; }
+.focus-history { padding:0; margin:0; list-style:none; }
+.focus-history li { display:flex; justify-content:space-between; gap:12px; padding:12px 0; border-top:1px solid var(--border); align-items:center; }
+.focus-history small { display:block; margin-top:4px; }
+.focus-history b { font-size:13px; overflow-wrap:anywhere; }
+.focus-history .pill { white-space:nowrap; }
+.focus-mini { border-radius:9px; background:var(--accent-soft); color:var(--accent-strong); font-size:13px; padding:10px; font-weight:650; font-variant-numeric:tabular-nums; }
+.topbar-actions { flex-wrap:wrap; }
+@media(max-width:1100px) { .planner-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .focus-layout { grid-template-columns:1fr; } }
+@media(max-width:760px) { .kanban,.planner-grid { grid-template-columns:1fr; } .study-banner { align-items:flex-start; flex-direction:column; } .focus-card { padding:24px 18px; } }
+@media(max-width:400px) { .focus-totals { grid-template-columns:1fr; } .week-controls>b { font-size:13px; } }
+
+/* Keep inspector tables from widening the mobile settings page. */
+.settings-grid > .card { min-width: 0; }
+.table-scroll { max-width: 100%; overflow-x: auto; }
+.settings-grid .check { max-width: 100%; }
+.settings-grid .card-title { flex-wrap: wrap; }
 
 </style>
 </head>
@@ -656,12 +713,14 @@ pre.json {
         <a href="#/dashboard" data-route="dashboard"><svg><use href="#i-home"/></svg><span>Dashboard</span></a>
         <a href="#/tasks" data-route="tasks"><svg><use href="#i-tasks"/></svg><span>Tasks</span><em class="nav-badge" id="badge-tasks" hidden></em></a>
         <a href="#/schedule" data-route="schedule"><svg><use href="#i-calendar"/></svg><span>Schedule</span></a>
+        <a href="#/planner" data-route="planner"><svg><use href="#i-calendar"/></svg><span>Study planner</span></a>
+        <a href="#/focus" data-route="focus"><svg><use href="#i-clock"/></svg><span>Focus timer</span></a>
         <a href="#/notes" data-route="notes"><svg><use href="#i-note"/></svg><span>Notes</span></a>
         <a href="#/courses" data-route="courses"><svg><use href="#i-book"/></svg><span>Courses</span></a>
         <a href="#/progress" data-route="progress"><svg><use href="#i-chart"/></svg><span>Progress</span></a>
         <a href="#/settings" data-route="settings"><svg><use href="#i-settings"/></svg><span>Settings</span></a>
       </nav>
-      <div class="sidebar-foot">
+      <div class="sidebar-foot"><a href="#/focus" id="focus-mini" class="focus-mini" hidden></a>
         <button class="btn btn-ghost btn-block" id="theme-toggle" type="button" aria-label="Toggle light / dark theme">
           <svg class="only-light"><use href="#i-moon"/></svg><svg class="only-dark"><use href="#i-sun"/></svg>
           <span class="only-light">Dark mode</span><span class="only-dark">Light mode</span>
@@ -829,7 +888,7 @@ pre.json {
   const ts = { type: 'datetime' };
 
   UT.SCHEMA = {
-    version: 1,
+    version: 2,
     storagePrefix: 'unitask.v1.',
 
     tables: {
@@ -926,6 +985,26 @@ pre.json {
         }
       },
 
+      studyBlocks: {
+        label: 'Study blocks', idPrefix: 'blk',
+        fields: {
+          id: { type: 'id' }, title: { type: 'string', required: true, max: 120 },
+          taskId: { type: 'ref', ref: 'tasks', onDelete: 'SET NULL' },
+          date: { type: 'date', required: true }, startTime: { type: 'time', required: true },
+          endTime: { type: 'time', required: true }, createdAt: ts, updatedAt: ts
+        },
+        check(row) { return row.endTime <= row.startTime ? { endTime: 'End time must be after start time' } : null; }
+      },
+      focusSessions: {
+        label: 'Focus sessions', idPrefix: 'foc',
+        fields: {
+          id: { type: 'id' }, taskId: { type: 'ref', ref: 'tasks', onDelete: 'SET NULL' },
+          title: { type: 'string', required: true, max: 120 },
+          minutes: { type: 'int', required: true, min: 1, max: 120 },
+          endedAt: { type: 'datetime', required: true }, createdAt: ts, updatedAt: ts
+        }
+      },
+
       /* Audit log written automatically by the DB layer (feeds "Recent activity").
        * entityId is a polymorphic reference: no FK, the row survives deletion. */
       activity: {
@@ -935,7 +1014,7 @@ pre.json {
         maxRows: 200,
         fields: {
           id:       { type: 'id' },
-          entity:   { type: 'enum', values: ['courses', 'tasks', 'subtasks', 'classes', 'notes'], required: true },
+          entity:   { type: 'enum', values: ['courses', 'tasks', 'subtasks', 'classes', 'notes', 'studyBlocks', 'focusSessions'], required: true },
           entityId: { type: 'string', required: true },
           action:   { type: 'enum', values: ['created', 'updated', 'completed', 'reopened', 'deleted'], required: true },
           label:    { type: 'string', max: 140 },
@@ -956,7 +1035,8 @@ pre.json {
         dayStart: '08:00',
         dayEnd: '19:00',
         upcomingDays: 7,           // dashboard horizon
-        confirmDelete: true
+        confirmDelete: true,
+        focusTimer: null
       }
     }
   };
@@ -996,7 +1076,7 @@ pre.json {
   const U = UT.U;
   const KEY = (name) => S.storagePrefix + name;
   /* Parent tables first: the order used for import and for docs */
-  const TABLE_ORDER = ['courses', 'tasks', 'subtasks', 'classes', 'notes', 'activity'];
+  const TABLE_ORDER = ['courses', 'tasks', 'subtasks', 'classes', 'notes', 'studyBlocks', 'focusSessions', 'activity'];
 
   /* ---------- storage driver: localStorage, or memory if it is blocked ---------- */
   const memory = new Map();
@@ -1044,7 +1124,7 @@ pre.json {
       return fallback;
     }
   }
-  function persist(table) { store.set(KEY(table), JSON.stringify(cache.tables[table])); }
+  function persist(table) { if (silent) return; store.set(KEY(table), JSON.stringify(cache.tables[table])); }
   function persistAll() {
     TABLE_ORDER.forEach(persist);
     store.set(KEY(S.settings.key), JSON.stringify(cache.settings));
@@ -1110,7 +1190,7 @@ pre.json {
         case 'time':
         case 'color':
           v = String(v);
-          if (!RX[f.type].test(v)) errors[name] = `${U.capitalize(name)} has an invalid ${f.type} format`;
+          if (!RX[f.type].test(v) || (f.type === 'date' && (!Number.isFinite(U.parseDate(v).getTime()) || U.toISODate(U.parseDate(v)) !== v))) errors[name] = `${U.capitalize(name)} has an invalid ${f.type} format`;
           if (f.type === 'color') v = v.toLowerCase();
           break;
         case 'datetime':
@@ -1207,9 +1287,10 @@ pre.json {
       return { firstRun };
     },
 
-    /** Placeholder for future schema upgrades (v1 → v2 …). */
+    /** Upgrade stored schema while preserving existing IDs and records. */
     migrate(fromVersion) {
-      // Example: if (fromVersion < 2) cache.tables.tasks.forEach(t => { t.newField = null; });
+      // Keep the v1 storage prefix and existing IDs; init creates missing v2 tables.
+      if (fromVersion < 2) cache.settings.focusTimer = null;
       cache.meta.schemaVersion = S.version;
       cache.meta.migratedFrom = fromVersion;
       persistAll();
@@ -1350,11 +1431,12 @@ pre.json {
       };
     },
 
-    /** Replace all data with a backup. All-or-nothing: on any error nothing changes. */
+    /** Validate the whole backup before writing; validation failures restore the cache. */
     importData(data) {
-      if (!data || data.app !== 'UniTask' || typeof data.tables !== 'object') {
+      if (!data || data.app !== 'UniTask' || !data.tables || typeof data.tables !== 'object' || Array.isArray(data.tables)) {
         throw new Error('This file is not a UniTask backup');
       }
+      if (data.schemaVersion > S.version) throw new Error('This backup was made by a newer UniTask version');
       const snapshot = clone({ tables: cache.tables, settings: cache.settings });
       try {
         DB.withoutEvents(() => {
@@ -1367,7 +1449,7 @@ pre.json {
               }
             });
           });
-          cache.settings = Object.assign({}, S.settings.defaults, data.settings || {});
+          cache.settings = Object.assign({}, S.settings.defaults, data.settings || {}, { focusTimer: null });
         });
       } catch (e) {
         cache.tables = snapshot.tables;
@@ -1579,7 +1661,19 @@ pre.json {
     const form = $('form', root);
 
     root.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', closeModal));
-    root.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
+    root.onkeydown = (e) => {
+      if (e.key === 'Escape') { e.preventDefault(); closeModal(); return; }
+      if (e.key !== 'Tab') return;
+      const items = [...dialog.querySelectorAll('button, input, select, textarea, a[href], [tabindex]')]
+        .filter((el) => !el.disabled && el.tabIndex >= 0 && el.getClientRects().length);
+      const first = items[0], last = items[items.length - 1];
+      if (!first) return;
+      if (e.shiftKey && (document.activeElement === first || !dialog.contains(document.activeElement))) {
+        e.preventDefault(); last.focus();
+      } else if (!e.shiftKey && (document.activeElement === last || !dialog.contains(document.activeElement))) {
+        e.preventDefault(); first.focus();
+      }
+    };
 
     form.addEventListener('submit', (e) => {
       e.preventDefault();
@@ -1695,7 +1789,7 @@ pre.json {
   }
   /** Human-readable summary of a delete plan from DB.previewDelete */
   function describeDeletePlan(plan) {
-    const names = { tasks: 'task', subtasks: 'subtask', classes: 'class', notes: 'note', courses: 'course' };
+    const names = { tasks: 'task', subtasks: 'subtask', classes: 'class', notes: 'note', courses: 'course', studyBlocks: 'study block', focusSessions: 'focus session' };
     const parts = [];
     Object.entries(plan.cascade).forEach(([t, n]) => parts.push(`<li><b>${U.plural(n, names[t], t === 'classes' ? 'classes' : undefined)}</b> will also be deleted</li>`));
     Object.entries(plan.unlink).forEach(([t, n]) => parts.push(`<li>${U.plural(n, names[t], t === 'classes' ? 'classes' : undefined)} will be kept but unlinked</li>`));
@@ -1708,6 +1802,264 @@ pre.json {
     PRIORITY_LABEL, STATUS_LABEL
   };
 })(globalThis.UT = globalThis.UT || {});
+
+</script>
+  <script>/* assets/js/study.js */
+/* Study planning and calendar export: pure rules + DB operations, no DOM dependency. */
+(function (UT) {
+  'use strict';
+  const { DB, U } = UT;
+  const min = U.timeToMin;
+  const overlap = (a, b) => min(a.startTime) < min(b.endTime) && min(b.startTime) < min(a.endTime);
+  function conflicts(block, ignoreId) {
+    const day = U.isoWeekday(U.parseDate(block.date));
+    const classes = DB.all('classes', { where: c => c.day === day && overlap(c, block) });
+    const study = DB.all('studyBlocks', { where: b => b.id !== ignoreId && b.date === block.date && overlap(b, block) });
+    return classes.map(c => ({ ...c, title: (DB.get('courses', c.courseId) || {}).name || 'Class' })).concat(study);
+  }
+  function saveBlock(values, id) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(values.date || '') || U.toISODate(U.parseDate(values.date)) !== values.date)
+      throw new DB.ValidationError({ date: 'Choose a valid date' });
+    if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(values.startTime || '') || !/^([01]\d|2[0-3]):[0-5]\d$/.test(values.endTime || '') || values.endTime <= values.startTime)
+      throw new DB.ValidationError({ endTime: 'Choose an end time after the start time' });
+    const busy = conflicts(values, id);
+    if (busy.length) throw new DB.ValidationError({ startTime: `Overlaps with ${busy[0].title} (${busy[0].startTime}–${busy[0].endTime})` });
+    return id ? DB.update('studyBlocks', id, values) : DB.insert('studyBlocks', values);
+  }
+  function suggestSlot(date, duration = 60, ignoreId) {
+    const s = DB.settings();
+    let start = min(s.dayStart || '08:00');
+    if (date < U.todayISO()) return null;
+    if (date === U.todayISO()) start = Math.max(start, Math.ceil((new Date().getHours() * 60 + new Date().getMinutes()) / 15) * 15);
+    for (let t = start; t + duration <= min(s.dayEnd || '19:00'); t += 15) {
+      const row = { date, startTime: U.minToTime(t), endTime: U.minToTime(t + duration) };
+      if (!conflicts(row, ignoreId).length) return row;
+    }
+    return null;
+  }
+  function weekSummary(start) {
+    return Array.from({ length: 7 }, (_, i) => {
+      const date = U.toISODate(U.addDays(U.parseDate(start), i));
+      const day = U.isoWeekday(U.parseDate(date));
+      const classes = DB.all('classes', { where: c => c.day === day });
+      const blocks = DB.all('studyBlocks', { where: b => b.date === date });
+      const tasks = DB.all('tasks', { where: t => t.status !== 'done' && t.dueDate === date });
+      const duration = list => list.reduce((total, x) => total + min(x.endTime) - min(x.startTime), 0);
+      return { date, classes, blocks, tasks, classMinutes: duration(classes), studyMinutes: duration(blocks) };
+    });
+  }
+  // RFC 5545: escaped text, CRLF, UTF-8-safe folded content lines.
+  const escapeICS = value => String(value || '').replace(/\\/g, '\\\\').replace(/\r?\n/g, '\\n').replace(/;/g, '\\;').replace(/,/g, '\\,');
+  function foldICS(line) {
+    let result = '', count = 0;
+    for (const char of line) {
+      const bytes = new TextEncoder().encode(char).length;
+      if (count + bytes > 74) { result += '\r\n '; count = 1; }
+      result += char; count += bytes;
+    }
+    return result;
+  }
+  function calendarText() {
+    const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//UniTask//Study Workspace//EN', 'CALSCALE:GREGORIAN', 'X-WR-CALNAME:UniTask'];
+    const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z');
+    const date = iso => iso.replace(/-/g, '');
+    const datetime = (iso, time) => date(iso) + 'T' + time.replace(':', '') + '00';
+    const event = (id, title, fields) => lines.push('BEGIN:VEVENT', `UID:${id}@unitask.local`, `DTSTAMP:${stamp}`, `SUMMARY:${escapeICS(title)}`, ...fields, 'END:VEVENT');
+    const monday = U.startOfWeek(new Date());
+    DB.all('classes').forEach(c => {
+      const iso = U.toISODate(U.addDays(monday, c.day - 1));
+      const course = DB.get('courses', c.courseId);
+      event(c.id, (course ? course.name : 'Class') + ' · ' + U.capitalize(c.kind), [
+        `DTSTART:${datetime(iso, c.startTime)}`, `DTEND:${datetime(iso, c.endTime)}`,
+        `RRULE:FREQ=WEEKLY;BYDAY=${['MO','TU','WE','TH','FR','SA','SU'][c.day-1]}`, `LOCATION:${escapeICS(c.location)}`
+      ]);
+    });
+    DB.all('studyBlocks').forEach(b => event(b.id, 'Study: ' + b.title, [`DTSTART:${datetime(b.date, b.startTime)}`, `DTEND:${datetime(b.date, b.endTime)}`]));
+    DB.all('tasks', { where: t => t.status !== 'done' && t.dueDate }).forEach(t => event(t.id, 'Deadline: ' + t.title,
+      t.dueTime ? [`DTSTART:${datetime(t.dueDate, t.dueTime)}`, 'DURATION:PT15M'] : [`DTSTART;VALUE=DATE:${date(t.dueDate)}`, `DTEND;VALUE=DATE:${date(U.toISODate(U.addDays(U.parseDate(t.dueDate), 1)))}`]));
+    lines.push('END:VCALENDAR');
+    return lines.map(foldICS).join('\r\n') + '\r\n';
+  }
+  function downloadCalendar() {
+    const url = URL.createObjectURL(new Blob([calendarText()], { type: 'text/calendar;charset=utf-8' }));
+    const a = document.createElement('a'); a.href = url; a.download = 'unitask-calendar.ics';
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+    UT.UI.toast('Calendar downloaded. Import it in your calendar app; this is not live sync.', 'success');
+  }
+  UT.Study = { conflicts, saveBlock, suggestSlot, weekSummary, calendarText, downloadCalendar };
+})(globalThis.UT = globalThis.UT || {});
+
+</script>
+  <script>/* assets/js/focus-engine.js */
+/* Persistent deadline-based timer. No notification/background-delivery promise. */
+(function (UT) {
+  'use strict';
+  const { DB, U } = UT;
+  let interval = null;
+  const get = () => DB.settings().focusTimer;
+  const put = timer => DB.saveSettings({ focusTimer: timer });
+  const remaining = timer => !timer ? 0 : Math.max(0, timer.running ? timer.endsAt - Date.now() : timer.remainingMs);
+  function start({ minutes, taskId = null, mode = 'focus' }) {
+    if (get()) throw new Error('Finish or reset the current timer first');
+    minutes = Number(minutes);
+    if (!Number.isInteger(minutes) || minutes < 1 || minutes > 120) throw new Error('Choose 1 to 120 minutes');
+    const task = taskId ? DB.get('tasks', taskId) : null;
+    if (taskId && !task) throw new Error('The selected task no longer exists');
+    const duration = minutes * 60000;
+    const timer = { id: U.uid('foc'), mode: mode === 'break' ? 'break' : 'focus', minutes, taskId: task ? task.id : null,
+      title: task ? task.title : 'Independent study', running: true, remainingMs: duration, endsAt: Date.now() + duration };
+    put(timer); return timer;
+  }
+  function pause() { const t = get(); if (!t || !t.running) return; const ms = remaining(t); put({ ...t, running: false, remainingMs: ms }); }
+  function resume() { const t = get(); if (!t || t.running) return; put({ ...t, running: true, endsAt: Date.now() + t.remainingMs }); }
+  function reset() { put(null); }
+  function completeIfDue() {
+    const t = get();
+    if (!t || !t.running || remaining(t) > 0) return false;
+    if (t.mode === 'focus' && !DB.get('focusSessions', t.id)) {
+      DB.insert('focusSessions', { id: t.id, taskId: DB.get('tasks', t.taskId) ? t.taskId : null,
+        title: t.title, minutes: t.minutes, endedAt: new Date(t.endsAt).toISOString() }, { keepId: true });
+    }
+    put(null);
+    if (UT.UI && typeof document !== 'undefined') UT.UI.toast(t.mode === 'focus' ? 'Focus session saved. Time for a break!' : 'Break finished. Ready for your next task?', 'success');
+    return true;
+  }
+  function tick() {
+    try { completeIfDue(); } catch (e) { if (typeof document !== 'undefined') { const box = document.getElementById('focus-error'); if (box) box.textContent = e.message; } }
+    if (typeof document === 'undefined') return;
+    const t = get();
+    const el = document.getElementById('focus-countdown');
+    if (el && t) { const seconds = Math.ceil(remaining(t) / 1000); el.textContent = `${String(Math.floor(seconds/60)).padStart(2,'0')}:${String(seconds%60).padStart(2,'0')}`; }
+    const mini = document.getElementById('focus-mini');
+    if (mini) { mini.hidden = !t; if(t) { const s=Math.ceil(remaining(t)/1000); mini.textContent = `${t.running?'●':'Ⅱ'} ${Math.floor(s/60)}:${String(s%60).padStart(2,'0')} · ${t.mode === 'focus' ? 'Focus' : 'Break'}`; } }
+  }
+  function init() { if (interval) return; interval = setInterval(tick, 500); setTimeout(tick, 100); }
+  UT.Focus = { get, remaining, start, pause, resume, reset, completeIfDue, tick, init };
+})(globalThis.UT = globalThis.UT || {});
+
+</script>
+  <script>/* assets/js/pages/planner.js */
+(function (UT) {
+  'use strict';
+  const { DB, U, UI, Study } = UT;
+  const esc = U.esc;
+  let root, week = U.toISODate(U.startOfWeek(new Date()));
+  const hours = mins => (mins / 60).toFixed(1).replace('.0', '');
+  function editor(block, defaults = {}) {
+    const b = block || { date: U.todayISO(), startTime: '16:00', endTime: '17:00', ...defaults };
+    UI.openModal({ title: block ? 'Edit study block' : 'Plan a study block', submitLabel: 'Save study block',
+      body: `${UI.F.text('title', 'What will you study?', b.title, 'maxlength="120" placeholder="e.g. Revise calculus"')}
+      ${UI.F.select('taskId', 'Linked task (optional)', [['','Independent study'], ...DB.all('tasks',{where:t=>t.status!=='done'||t.id===b.taskId}).map(t=>[t.id,t.title])], b.taskId)}
+      ${UI.F.input('date','date','Date',b.date)}
+      <div class="grid-2">${UI.F.input('time','startTime','Starts',b.startTime)}${UI.F.input('time','endTime','Ends',b.endTime)}</div>
+      <button type="button" class="btn btn-ghost btn-sm" id="suggest-slot">${UI.icon('clock')}Find a free hour</button>
+      <p class="small muted" id="slot-hint" role="status">Checks your classes and study blocks within your study day.</p>`,
+      onOpen(dialog) {
+        dialog.querySelector('[name=taskId]').addEventListener('change',e=> { const t=DB.get('tasks',e.target.value); const title=dialog.querySelector('[name=title]'); if(t&&!title.value.trim()) title.value=t.title; });
+        dialog.querySelector('#suggest-slot').addEventListener('click',()=>{
+          const date=dialog.querySelector('[name=date]').value;
+          const hint=dialog.querySelector('#slot-hint');
+          if(!date) { hint.textContent='Choose a date first.'; return; }
+          const slot=Study.suggestSlot(date,60,b.id);
+          if(!slot) { hint.textContent='No free hour found in your study day. Choose another date or shorter times.';return; }
+          dialog.querySelector('[name=startTime]').value=slot.startTime;
+          dialog.querySelector('[name=endTime]').value=slot.endTime;
+          hint.textContent=`Free slot: ${slot.startTime}–${slot.endTime}. Review and save to reserve it.`;
+        });
+      },
+      onSubmit(values) { Study.saveBlock(values,b.id); UI.toast('Study block saved','success'); }
+    });
+  }
+  const page = {
+    title:'Study planner', subtitle:()=> 'Your classes, study time and deadlines in one week',
+    actions:()=> `<button class="btn btn-ghost" id="export-calendar">${UI.icon('download')}<span>Export calendar</span></button><button class="btn btn-primary" id="new-block">${UI.icon('plus')}<span>Study block</span></button>`,
+    mount(view) {
+      root=view;
+      document.getElementById('new-block').onclick=()=>editor(null);
+      document.getElementById('export-calendar').onclick=Study.downloadCalendar;
+      root.addEventListener('click',e=>{
+        const b=e.target.closest('[data-action]');if(!b)return;
+        const act=b.dataset.action;
+        if(act==='prev'||act==='next'){week=U.toISODate(U.addDays(U.parseDate(week),act==='prev'?-7:7));page.update();}
+        if(act==='today'){week=U.toISODate(U.startOfWeek(new Date()));page.update();}
+        if(act==='add')editor(null,{date:b.dataset.date});
+        if(act==='edit')editor(DB.get('studyBlocks',b.dataset.id));
+        if(act==='delete'){const row=DB.get('studyBlocks',b.dataset.id);if(row)UT.actions.remove('studyBlocks',row.id,row.title);}
+        if(act==='task')UT.openTaskEditor(DB.get('tasks',b.dataset.id));
+      });page.update();
+    },
+    update() {
+      const days=Study.weekSummary(week), courses=DB.index('courses');
+      const classMins=days.reduce((n,d)=>n+d.classMinutes,0), studyMins=days.reduce((n,d)=>n+d.studyMinutes,0);
+      const due=days.reduce((n,d)=>n+d.tasks.length,0);
+      const capacity=days.filter(d=>d.classMinutes+d.studyMinutes>480).length;
+      root.innerHTML=`<section class="stats">
+        <div class="stat"><span class="stat-label">Classes this week</span><b class="stat-value">${hours(classMins)} h</b><span class="muted small">Your weekly timetable</span></div>
+        <div class="stat"><span class="stat-label">Planned study</span><b class="stat-value">${hours(studyMins)} h</b><span class="muted small">Time you have reserved</span></div>
+        <div class="stat"><span class="stat-label">Open deadlines</span><b class="stat-value">${due}</b><span class="muted small">Due in this calendar week</span></div>
+        <div class="stat ${capacity?'stat-critical':''}"><span class="stat-label">Busy days</span><b class="stat-value">${capacity}</b><span class="muted small">More than 8 h of planned activity</span></div>
+      </section>
+      <div class="week-controls"><div class="btn-row"><button class="btn btn-ghost" data-action="prev" aria-label="Previous week">←</button><button class="btn btn-ghost" data-action="today">This week</button><button class="btn btn-ghost" data-action="next" aria-label="Next week">→</button></div><b>${esc(U.formatDate(week))} – ${esc(U.formatDate(days[6].date,{year:true}))}</b></div>
+      <p class="muted small planner-help">Classes repeat weekly. Study blocks are dated. Calendar export is a file snapshot using local times, not Google sync.</p>
+      <div class="planner-grid">${days.map(d=>{
+        const items=d.classes.map(c=>({...c,title:(courses.get(c.courseId)||{}).name||'Class',kind:'class'})).concat(d.blocks.map(b=>({...b,kind:'study'}))).sort((a,b)=>a.startTime.localeCompare(b.startTime));
+        return `<section class="card planner-day ${d.date===U.todayISO()?'planner-today':''}"><header><div><span class="eyebrow">${U.DAY_NAMES[U.isoWeekday(U.parseDate(d.date))-1]}</span><h3>${esc(U.formatDate(d.date))}</h3></div><button class="icon-btn" data-action="add" data-date="${d.date}" aria-label="Add study block on ${d.date}">${UI.icon('plus')}</button></header>
+        <p class="muted tiny">${hours(d.classMinutes+d.studyMinutes)} h planned${d.classMinutes+d.studyMinutes>480?' · Heavy day':''}</p>
+        <div class="planner-events">${items.length?items.map(x=>`<div class="planner-event ${x.kind==='study'?'study-event':''}"><span class="tiny">${x.startTime}–${x.endTime} · ${x.kind==='study'?'Study':'Class'}</span>
+        ${x.kind==='study'?`<button class="text-button" data-action="edit" data-id="${x.id}">${esc(x.title)}</button><button class="icon-btn icon-btn-sm" data-action="delete" data-id="${x.id}" aria-label="Delete study block ${esc(x.title)}">${UI.icon('trash')}</button>`:`<b>${esc(x.title)}</b><small class="muted">${esc(x.location||'')}</small>`}</div>`).join(''):'<p class="muted small">No planned activities.</p>'}</div>
+        ${d.tasks.length?`<div class="planner-deadlines"><span class="eyebrow">DEADLINES</span>${d.tasks.map(t=>`<button class="text-button" data-action="task" data-id="${t.id}">${UI.icon('flag')}${esc(t.title)}</button>`).join('')}</div>`:''}</section>`;
+      }).join('')}</div>`;
+    }
+  };
+  UT.pages=UT.pages||{};UT.pages.planner=page;UT.openStudyEditor=editor;
+})(globalThis.UT=globalThis.UT||{});
+
+</script>
+  <script>/* assets/js/pages/focus.js */
+(function(UT){
+  'use strict';
+  const {DB,U,UI,Focus}=UT;const esc=U.esc;let root;
+  const page={
+    title:'Focus timer',subtitle:()=> 'One task. One focused session.',actions:()=>'',
+    mount(view){
+      root=view;
+      root.addEventListener('click',async e=>{
+        const b=e.target.closest('[data-focus]');if(!b)return;
+        try{
+          const act=b.dataset.focus;
+          if(act==='start')Focus.start({minutes:root.querySelector('#focus-duration').value,taskId:root.querySelector('#focus-task').value||null});
+          if(act==='break')Focus.start({minutes:5,mode:'break'});
+          if(act==='pause')Focus.pause();
+          if(act==='resume')Focus.resume();
+          if(act==='reset' && await UI.confirm({title:'Discard this timer?',message:'This unfinished session will not be added to your history.',confirmLabel:'Discard'}))Focus.reset();
+        }catch(ex){UI.toast(ex.message,'error');}
+      });page.update();
+    },
+    update(){
+      const t=Focus.get();
+      const all=DB.all('focusSessions',{sort:(a,b)=>b.endedAt.localeCompare(a.endedAt)});
+      const today=all.filter(x=>U.toISODate(new Date(x.endedAt))===U.todayISO());
+      const last7=all.filter(x=>U.toISODate(new Date(x.endedAt))>=U.isoPlusDays(-6)&&U.toISODate(new Date(x.endedAt))<=U.todayISO());
+      const minutes=list=>list.reduce((s,x)=>s+x.minutes,0);
+      const selected=root.querySelector('#focus-task')?.value||'';
+      const duration=root.querySelector('#focus-duration')?.value||'25';
+      root.innerHTML=`<div class="focus-layout"><section class="card focus-card">
+        <span class="eyebrow">${t?(t.mode==='focus'?'FOCUS SESSION':'SHORT BREAK'):'MAKE A LITTLE PROGRESS'}</span>
+        <h2>${t?esc(t.mode==='break'?'Take a breath':t.title):'What will you work on?'}</h2>
+        <p class="focus-clock" id="focus-countdown" aria-label="Time remaining">${t?'…':'25:00'}</p>
+        ${!t?`<div class="focus-fields"><label class="field"><span>Task</span><select id="focus-task"><option value="">Independent study</option>${DB.all('tasks',{where:x=>x.status!=='done',sort:(a,b)=>(a.dueDate||'9').localeCompare(b.dueDate||'9')}).map(x=>`<option value="${x.id}" ${selected===x.id?'selected':''}>${esc(x.title)}</option>`).join('')}</select></label>
+        <label class="field"><span>Session length</span><select id="focus-duration">${[15,25,45,60].map(m=>`<option value="${m}" ${duration===String(m)?'selected':''}>${m} minutes</option>`).join('')}</select></label></div>
+        <div class="focus-actions"><button class="btn btn-primary" data-focus="start">${UI.icon('clock')}Start focus</button><button class="btn btn-ghost" data-focus="break">5-minute break</button></div>`:
+        `<p class="muted small">${t.running?'Timer running':'Paused'} · ${t.minutes} minutes${t.mode==='focus'?' · Recorded when the timer ends':''}</p><div class="focus-actions"><button class="btn btn-primary" data-focus="${t.running?'pause':'resume'}">${t.running?'Pause':'Resume'}</button><button class="btn btn-ghost" data-focus="reset">Reset</button></div>`}
+        <p id="focus-error" class="text-critical small" role="alert"></p>
+        <p class="muted small focus-disclaimer">The timer uses elapsed clock time and survives reloads. When this app is closed, completion is recorded on your next visit. It does not measure attention or send background alerts.</p>
+      </section><div class="stack"><section class="card"><h2 class="card-title">Your focus this week</h2><div class="focus-totals"><div><b>${minutes(today)}</b><span>minutes today</span></div><div><b>${minutes(last7)}</b><span>minutes in 7 days</span></div><div><b>${today.length}</b><span>sessions today</span></div></div></section>
+      <section class="card"><h2 class="card-title">Recent sessions</h2>${all.length?`<ul class="focus-history">${all.slice(0,8).map(x=>`<li><div><b>${esc(x.title)}</b><small class="muted">${esc(U.formatDateTime(x.endedAt))}${x.taskId?'':' · Independent / unlinked'}</small></div><span class="pill">${x.minutes} min</span></li>`).join('')}</ul>`:'<p class="muted">No sessions yet. Complete a timer to start your history.</p>'}</section></div></div>`;
+      if(t) { const seconds=Math.ceil(Focus.remaining(t)/1000);root.querySelector('#focus-countdown').textContent=`${String(Math.floor(seconds/60)).padStart(2,'0')}:${String(seconds%60).padStart(2,'0')}`; }
+      else { const select=root.querySelector('#focus-duration');const update=()=>root.querySelector('#focus-countdown').textContent=select.value+':00';select.onchange=update;update(); }
+    }
+  };UT.pages=UT.pages||{};UT.pages.focus=page;
+})(globalThis.UT=globalThis.UT||{});
 
 </script>
   <script>/* assets/js/pages/dashboard.js */
@@ -1800,7 +2152,7 @@ pre.json {
   function activityCard() {
     const items = DB.all('activity', { sort: (a, b) => b.createdAt.localeCompare(a.createdAt) }).slice(0, 6);
     const verb = { created: 'Added', updated: 'Edited', completed: 'Completed', reopened: 'Reopened', deleted: 'Deleted' };
-    const kind = { tasks: 'task', notes: 'note', classes: 'class', courses: 'course', subtasks: 'subtask' };
+    const kind = { tasks: 'task', notes: 'note', classes: 'class', courses: 'course', subtasks: 'subtask', studyBlocks: 'study block', focusSessions: 'focus session' };
     return `
       <div class="card">
         <h2 class="card-title">${UI.icon('activity')}Recent activity</h2>
@@ -1851,6 +2203,10 @@ pre.json {
           </div>
         </section>
 
+        <section class="study-banner">
+          <div><span class="eyebrow">YOUR STUDY WORKSPACE</span><h3>Make time for your next deadline.</h3><p class="muted small">Plan a study block, then focus on one task at a time.</p></div>
+          <div class="btn-row"><a class="btn btn-primary" href="#/planner">Plan my week</a><a class="btn btn-ghost" href="#/focus">Start focusing</a></div>
+        </section>
         <section class="stats">
           <a class="stat" href="#/tasks"><span class="stat-label">${UI.icon('tasks')}Open tasks</span><b class="stat-value">${open.length}</b><span class="muted small">${U.plural(open.filter((t) => t.priority === 'high').length, 'high-priority task')}</span></a>
           <a class="stat" href="#/tasks"><span class="stat-label">${UI.icon('clock')}Due in ${horizon} days</span><b class="stat-value">${week.length}</b><span class="muted small">${U.plural(week.filter((t) => U.daysUntil(t.dueDate) <= 1).length, 'task')} due by tomorrow</span></a>
@@ -1891,7 +2247,7 @@ pre.json {
   const esc = U.esc;
   const PRIO_RANK = { high: 0, medium: 1, low: 2 };
 
-  const state = { view: 'open', q: '', course: '', priority: '', sort: 'due' };
+  const state = { view: 'open', q: '', course: '', priority: '', sort: 'due', layout: 'list' };
 
   /* ---------------- editor (modal) ---------------- */
   function openTaskEditor(task, defaults = {}) {
@@ -2004,8 +2360,8 @@ pre.json {
     return DB.all('tasks', {
       where: (t) => {
         if (state.view === 'open' && t.status === 'done') return false;
-        if (state.view === 'today' && !(t.status !== 'done' && t.dueDate && U.daysUntil(t.dueDate) <= 0)) return false;
-        if (state.view === 'week' && !(t.status !== 'done' && t.dueDate && U.daysUntil(t.dueDate) <= 7)) return false;
+        if (state.view === 'today' && !(t.status !== 'done' && t.dueDate && U.daysUntil(t.dueDate) === 0)) return false;
+        if (state.view === 'week' && !(t.status !== 'done' && t.dueDate && U.daysUntil(t.dueDate) >= 0 && U.daysUntil(t.dueDate) <= 7)) return false;
         if (state.view === 'overdue' && bucketOf(t) !== 'overdue') return false;
         if (state.view === 'done' && t.status !== 'done') return false;
         if (state.course === '_none' ? t.courseId : (state.course && t.courseId !== state.course)) return false;
@@ -2081,6 +2437,19 @@ pre.json {
     }
   }
 
+  function renderBoard(el,tasks){
+    const courses=DB.index('courses');
+    const columns=[['todo','To do'],['in_progress','In progress'],['done','Done']];
+    el.innerHTML=`<div class="kanban">${columns.map(([status,label])=>{
+      const list=tasks.filter(t=>t.status===status);
+      return `<section class="kanban-column"><h2>${label}<span class="count">${list.length}</span></h2>${list.length?list.map(t=>`<article class="card kanban-task">
+        <button class="text-button" data-edit="${t.id}">${esc(t.title)}</button>
+        ${UI.courseChip(courses.get(t.courseId))}<div class="kanban-meta">${UI.priorityBadge(t.priority)}${UI.dueBadge(t)}</div>
+        <label class="field"><span class="tiny">Move to</span><select data-status-task="${t.id}" aria-label="Status of ${esc(t.title)}">${columns.map(([v,l])=>`<option value="${v}" ${v===status?'selected':''}>${l}</option>`).join('')}</select></label>
+      </article>`).join(''):'<p class="muted small">No matching tasks.</p>'}</section>`;
+    }).join('')}</div>`;
+  }
+
   /** Wire up the shared row interactions (used by Dashboard too). */
   function bindTaskRows(root) {
     root.addEventListener('change', (e) => {
@@ -2113,8 +2482,8 @@ pre.json {
         const all = DB.all('tasks');
         return {
           open: all.filter((t) => t.status !== 'done').length,
-          today: all.filter((t) => t.status !== 'done' && t.dueDate && U.daysUntil(t.dueDate) <= 0).length,
-          week: all.filter((t) => t.status !== 'done' && t.dueDate && U.daysUntil(t.dueDate) <= 7).length,
+          today: all.filter((t) => t.status !== 'done' && t.dueDate && U.daysUntil(t.dueDate) === 0).length,
+          week: all.filter((t) => t.status !== 'done' && t.dueDate && U.daysUntil(t.dueDate) >= 0 && U.daysUntil(t.dueDate) <= 7).length,
           overdue: all.filter((t) => bucketOf(t) === 'overdue').length,
           done: all.filter((t) => t.status === 'done').length,
           all: all.length
@@ -2122,6 +2491,7 @@ pre.json {
       };
       view.innerHTML = `
         <div class="toolbar">
+          <div class="toolbar-row"><div class="segmented" aria-label="Task layout"><button class="btn btn-sm" id="task-list-mode" type="button">List</button><button class="btn btn-sm" id="task-board-mode" type="button">Board</button></div><span class="muted small">Use status menus to move tasks between columns.</span></div>
           <div class="tabs" role="tablist" id="task-tabs"></div>
           <div class="toolbar-row">
             <label class="search">${UI.icon('search')}<input type="search" id="task-q" placeholder="Search tasks…" value="${esc(state.q)}" aria-label="Search tasks"></label>
@@ -2154,19 +2524,26 @@ pre.json {
       view.querySelector('#task-prio').addEventListener('change', (e) => { state.priority = e.target.value; page.update(); });
       view.querySelector('#task-sort').addEventListener('change', (e) => { state.sort = e.target.value; page.update(); });
       document.getElementById('add-task').addEventListener('click', () => openTaskEditor(null, state.course && state.course !== '_none' ? { courseId: state.course } : {}));
+      view.querySelector('#task-list-mode').onclick=()=>{state.layout='list';page.update();};
+      view.querySelector('#task-board-mode').onclick=()=>{state.layout='board';if(state.view==='open')state.view='all';page.update();};
+      els.list.addEventListener('change',e=>{if(e.target.matches('[data-status-task]')){DB.update('tasks',e.target.dataset.statusTask,{status:e.target.value});UI.toast('Task status updated','success');}});
       bindTaskRows(els.list);
       page.update();
     },
 
     update() {
       const n = els.counts();
-      const tabs = [['open', 'Open', n.open], ['today', 'Due today', n.today], ['week', 'This week', n.week], ['overdue', 'Overdue', n.overdue], ['done', 'Completed', n.done], ['all', 'All', n.all]];
+      const tabs = [['open', 'Open', n.open], ['today', 'Due today', n.today], ['week', 'Next 7 days', n.week], ['overdue', 'Overdue', n.overdue], ['done', 'Completed', n.done], ['all', 'All', n.all]];
       els.tabs.innerHTML = tabs.map(([v, l, c]) =>
         `<button type="button" role="tab" data-view="${v}" aria-selected="${state.view === v}" class="tab ${state.view === v ? 'active' : ''} ${v === 'overdue' && c ? 'tab-alert' : ''}">${l}<span class="count">${c}</span></button>`).join('');
       els.course.innerHTML = [['', 'All courses']].concat(UI.F.courseOptions(false), [['_none', 'No course']])
         .map(([v, l]) => `<option value="${esc(v)}" ${v === state.course ? 'selected' : ''}>${esc(l)}</option>`).join('');
       if (state.course && state.course !== '_none' && !DB.get('courses', state.course)) state.course = '';
-      renderList(els.list, filtered());
+      const tasks=filtered();
+      document.getElementById('task-list-mode').setAttribute('aria-pressed',state.layout==='list');
+      document.getElementById('task-board-mode').setAttribute('aria-pressed',state.layout==='board');
+      els.list.className=state.layout==='board'?'':'card card-flush';
+      if(state.layout==='board')renderBoard(els.list,tasks);else renderList(els.list,tasks);
     },
 
     /** Called by the Courses page: open the task list filtered to one course */
@@ -2230,6 +2607,8 @@ pre.json {
       onSubmit(values) {
         values.day = Number(values.day);
         const clash = values.startTime && values.endTime && values.endTime > values.startTime && overlaps(values, c.id);
+        const studyClash = DB.all('studyBlocks').find(b => b.date >= U.todayISO() && U.isoWeekday(U.parseDate(b.date)) === values.day && values.startTime < b.endTime && b.startTime < values.endTime);
+        if (studyClash) throw new DB.ValidationError({ startTime: `Overlaps with study block on ${studyClash.date} (${studyClash.startTime}–${studyClash.endTime})` });
         if (clash) {
           const other = DB.get('courses', clash.courseId);
           throw new DB.ValidationError({ startTime: `Overlaps with ${other ? other.name : 'another class'} (${clash.startTime}–${clash.endTime})` });
@@ -2247,11 +2626,12 @@ pre.json {
       const mins = DB.all('classes').reduce((s, c) => s + U.timeToMin(c.endTime) - U.timeToMin(c.startTime), 0);
       return `${U.plural(DB.count('classes'), 'class', 'classes')} per week · ${(mins / 60).toFixed(1).replace('.0', '')} h in class`;
     },
-    actions: () => `<button class="btn btn-primary" id="add-class">${UI.icon('plus')}<span>Add class</span></button>`,
+    actions: () => `<button class="btn btn-ghost" id="schedule-export">${UI.icon('download')}<span>Export calendar</span></button><button class="btn btn-primary" id="add-class">${UI.icon('plus')}<span>Add class</span></button>`,
 
     mount(view) {
       view.innerHTML = `<div id="sched"></div>`;
       els = { box: view.querySelector('#sched') };
+      document.getElementById('schedule-export').onclick = UT.Study.downloadCalendar;
       document.getElementById('add-class').addEventListener('click', () => openClassEditor(null));
       view.addEventListener('click', (e) => {
         const b = e.target.closest('[data-class]');
@@ -2386,6 +2766,7 @@ pre.json {
       wide: true,
       submitLabel: isNew ? 'Create note' : 'Save changes',
       body: `
+        ${isNew ? UI.F.select('template', 'Start from a template', [['', 'Blank note'], ['lecture', 'Lecture notes'], ['exam', 'Exam revision'], ['meeting', 'Project meeting']], '', 'data-ignore') : ''}
         ${UI.F.text('title', 'Title', n.title, 'placeholder="e.g. SQL JOIN types" maxlength="120"')}
         <div class="grid-2">
           ${UI.F.select('courseId', 'Course', UI.F.courseOptions(), n.courseId)}
@@ -2399,6 +2780,17 @@ pre.json {
         ${!isNew ? `<p class="muted tiny">Created ${esc(U.formatDateTime(n.createdAt))} · Updated ${esc(U.timeAgo(n.updatedAt))}</p>` : ''}`,
       footerExtra: isNew ? '' : `<button type="button" class="btn btn-ghost btn-danger-text" id="note-del">${UI.icon('trash')}Delete</button>`,
       onOpen(dialog) {
+        const template = dialog.querySelector('[name=template]');
+        if (template) template.addEventListener('change', async () => {
+          const content = dialog.querySelector('[name=content]');
+          const examples = {
+            lecture: 'Topic:\n\nKey ideas:\n- \n\nExamples:\n\nQuestions to ask:\n\nSummary:',
+            exam: 'Exam topic:\n\nKey formulas / definitions:\n\nPractice questions:\n\nCommon mistakes:\n\nRevision checklist:\n- ',
+            meeting: 'Meeting goal:\n\nDecisions:\n\nAction items:\n- Owner / task / deadline:\n\nOpen questions:'
+          };
+          if (content.value.trim()) { UI.toast('Clear the note content before applying a template', 'error'); template.value = ''; return; }
+          content.value = examples[template.value] || '';
+        });
         const del = dialog.querySelector('#note-del');
         if (del) del.addEventListener('click', () => { UI.closeModal(); UT.actions.remove('notes', n.id, n.title); });
         // when a task is chosen, adopt its course if none chosen yet
@@ -2851,7 +3243,7 @@ pre.json {
           }
         }
         if (act === 'clear') {
-          if (await UI.confirm({ title: 'Delete all data?', message: 'Every course, task, class and note in this browser will be permanently removed. Export a backup first if you need it.', confirmLabel: 'Delete everything' })) {
+          if (await UI.confirm({ title: 'Delete all data?', message: 'Every course, task, class, note, study block and focus session in this browser will be permanently removed. Export a backup first if you need it.', confirmLabel: 'Delete everything' })) {
             DB.reset({ withDemo: false });
             UI.toast('All data deleted', 'success');
           }
@@ -2917,11 +3309,11 @@ pre.json {
             <h2 class="card-title">${UI.icon('db')}Data & storage</h2>
             <p class="small muted">${info.persistent ? 'Everything is stored in this browser’s <b>LocalStorage</b> — nothing is sent to a server.' : '<b class="text-critical">Storage is blocked in this browser</b> — data lives in memory and is lost when the tab closes.'}
               Used: <b>${kb(info.totalBytes)}</b> of ~5 MB.</p>
-            <table class="data">
+            <div class="table-scroll" role="region" aria-label="Stored data tables" tabindex="0"><table class="data">
               <thead><tr><th>Table</th><th>LocalStorage key</th><th class="num">Rows</th><th class="num">Size</th></tr></thead>
               <tbody>${info.tables.map((t) => `<tr><td>${esc(t.label)}</td><td><code>${esc(t.key)}</code></td><td class="num">${t.rows}</td><td class="num">${kb(t.bytes)}</td></tr>`).join('')}
               <tr><td>Settings</td><td><code>unitask.v1.settings</code></td><td class="num">1</td><td class="num">—</td></tr></tbody>
-            </table>
+            </table></div>
             <p class="small ${problems.length ? 'text-critical' : 'text-good'}">${UI.icon(problems.length ? 'alert' : 'check')}
               ${problems.length ? `${problems.length} broken foreign key reference(s)` : 'Referential integrity OK — every foreign key points to an existing row'} · schema v${info.meta.schemaVersion}</p>
             <div class="btn-row">
@@ -2963,7 +3355,7 @@ pre.json {
 
   const { U, DB, UI } = UT;
   const $ = UI.$;
-  const ROUTES = ['dashboard', 'tasks', 'schedule', 'notes', 'courses', 'progress', 'settings'];
+  const ROUTES = ['dashboard', 'tasks', 'schedule', 'notes', 'courses', 'progress', 'settings', 'planner', 'focus'];
   let current = null;
 
   /* ---------- theme ---------- */
@@ -2981,7 +3373,7 @@ pre.json {
     async remove(table, id, label) {
       const plan = DB.previewDelete(table, id);
       const details = UI.describeDeletePlan(plan);
-      const nouns = { tasks: 'task', notes: 'note', classes: 'class', courses: 'course' };
+      const nouns = { tasks: 'task', notes: 'note', classes: 'class', courses: 'course', studyBlocks: 'study block' };
       if (DB.settings().confirmDelete || details) {
         const ok = await UI.confirm({
           title: `Delete ${nouns[table]}?`,
@@ -3065,6 +3457,7 @@ pre.json {
   function start() {
     const { firstRun } = DB.init();
     UT.applyTheme();
+    UT.Focus.init();
 
     DB.subscribe((evt) => {
       if (!current) return;

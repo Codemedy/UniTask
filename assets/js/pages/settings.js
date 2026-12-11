@@ -63,7 +63,7 @@
           }
         }
         if (act === 'clear') {
-          if (await UI.confirm({ title: 'Delete all data?', message: 'Every course, task, class and note in this browser will be permanently removed. Export a backup first if you need it.', confirmLabel: 'Delete everything' })) {
+          if (await UI.confirm({ title: 'Delete all data?', message: 'Every course, task, class, note, study block and focus session in this browser will be permanently removed. Export a backup first if you need it.', confirmLabel: 'Delete everything' })) {
             DB.reset({ withDemo: false });
             UI.toast('All data deleted', 'success');
           }
@@ -129,11 +129,11 @@
             <h2 class="card-title">${UI.icon('db')}Data & storage</h2>
             <p class="small muted">${info.persistent ? 'Everything is stored in this browser’s <b>LocalStorage</b> — nothing is sent to a server.' : '<b class="text-critical">Storage is blocked in this browser</b> — data lives in memory and is lost when the tab closes.'}
               Used: <b>${kb(info.totalBytes)}</b> of ~5 MB.</p>
-            <table class="data">
+            <div class="table-scroll" role="region" aria-label="Stored data tables" tabindex="0"><table class="data">
               <thead><tr><th>Table</th><th>LocalStorage key</th><th class="num">Rows</th><th class="num">Size</th></tr></thead>
               <tbody>${info.tables.map((t) => `<tr><td>${esc(t.label)}</td><td><code>${esc(t.key)}</code></td><td class="num">${t.rows}</td><td class="num">${kb(t.bytes)}</td></tr>`).join('')}
               <tr><td>Settings</td><td><code>unitask.v1.settings</code></td><td class="num">1</td><td class="num">—</td></tr></tbody>
-            </table>
+            </table></div>
             <p class="small ${problems.length ? 'text-critical' : 'text-good'}">${UI.icon(problems.length ? 'alert' : 'check')}
               ${problems.length ? `${problems.length} broken foreign key reference(s)` : 'Referential integrity OK — every foreign key points to an existing row'} · schema v${info.meta.schemaVersion}</p>
             <div class="btn-row">

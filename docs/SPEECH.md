@@ -1,3 +1,5 @@
+> Legacy documentation: describes the original v1 prototype. For the current sprint, use SPRINT2_CHANGELOG.md, SPRINT2_DEFENSE_EN.md and SPRINT2_DEMO_RU.md.
+
 # UniTask: presentation speech
 
 > Текст речи для защиты. Английский уровня B1, около 13–15 минут вместе с демо.

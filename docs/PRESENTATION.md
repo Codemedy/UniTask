@@ -1,3 +1,5 @@
+> Legacy documentation: describes the original v1 prototype. For the current sprint, use SPRINT2_CHANGELOG.md, SPRINT2_DEFENSE_EN.md and SPRINT2_DEMO_RU.md.
+
 # UniTask: план презентации (≈ 12–15 минут)
 
 **Arslan** открывает и закрывает выступление. Между ними выступают по своим ролям из ТЗ (раздел 8):

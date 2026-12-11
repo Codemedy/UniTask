@@ -1,6 +1,6 @@
 -- UniTask — SQL equivalent of the browser schema (assets/js/schema.js)
 -- Dialect: PostgreSQL 15+. This file documents the data model and is the
--- starting point for a future server version (v2: accounts + cloud sync).
+-- starting point for a future server version (future: accounts + cloud sync).
 -- The prototype itself stores the same tables as JSON arrays in LocalStorage.
 
 CREATE TYPE task_type     AS ENUM ('assignment', 'exam', 'project', 'reading', 'other');
@@ -79,10 +79,33 @@ CREATE TABLE notes (
 );
 CREATE INDEX idx_notes_course ON notes(course_id);
 
+-- Study workspace v2
+CREATE TABLE study_blocks (
+    id VARCHAR(32) PRIMARY KEY,
+    task_id VARCHAR(32) REFERENCES tasks(id) ON DELETE SET NULL,
+    title VARCHAR(120) NOT NULL,
+    date DATE NOT NULL,
+    start_time TIME NOT NULL,
+    end_time TIME NOT NULL CHECK (end_time > start_time),
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX idx_study_date ON study_blocks(date, start_time);
+CREATE TABLE focus_sessions (
+    id VARCHAR(32) PRIMARY KEY,
+    task_id VARCHAR(32) REFERENCES tasks(id) ON DELETE SET NULL,
+    title VARCHAR(120) NOT NULL,
+    minutes SMALLINT NOT NULL CHECK (minutes BETWEEN 1 AND 120),
+    ended_at TIMESTAMPTZ NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX idx_focus_ended ON focus_sessions(ended_at DESC);
+
 -- Audit log: polymorphic reference (entity + entity_id), intentionally without FK
 CREATE TABLE activity (
     id          VARCHAR(32)     PRIMARY KEY,              -- 'act_…'
-    entity      VARCHAR(16)     NOT NULL CHECK (entity IN ('courses', 'tasks', 'subtasks', 'classes', 'notes')),
+    entity      VARCHAR(16)     NOT NULL CHECK (entity IN ('courses', 'tasks', 'subtasks', 'classes', 'notes', 'studyBlocks', 'focusSessions')),
     entity_id   VARCHAR(32)     NOT NULL,
     action      activity_action NOT NULL,
     label       VARCHAR(140),
@@ -101,11 +124,12 @@ CREATE TABLE settings (
     day_start      TIME        NOT NULL DEFAULT '08:00',
     day_end        TIME        NOT NULL DEFAULT '19:00',
     upcoming_days  SMALLINT    NOT NULL DEFAULT 7 CHECK (upcoming_days BETWEEN 1 AND 60),
-    confirm_delete BOOLEAN     NOT NULL DEFAULT TRUE
+    confirm_delete BOOLEAN     NOT NULL DEFAULT TRUE,
+    focus_timer    JSONB
 );
 
 /* ---------------------------------------------------------------------------
- * v2 (outside the initial scope): accounts + normalised tags
+ * Future (outside current scope): accounts + normalised tags
  * ---------------------------------------------------------------------------
  * CREATE TABLE users (id UUID PRIMARY KEY, email TEXT UNIQUE NOT NULL, password_hash TEXT NOT NULL, created_at TIMESTAMPTZ DEFAULT now());
  * ALTER TABLE courses ADD COLUMN user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE;   -- same for tasks, notes, …

@@ -19,7 +19,7 @@
   const U = UT.U;
   const KEY = (name) => S.storagePrefix + name;
   /* Parent tables first: the order used for import and for docs */
-  const TABLE_ORDER = ['courses', 'tasks', 'subtasks', 'classes', 'notes', 'activity'];
+  const TABLE_ORDER = ['courses', 'tasks', 'subtasks', 'classes', 'notes', 'studyBlocks', 'focusSessions', 'activity'];
 
   /* ---------- storage driver: localStorage, or memory if it is blocked ---------- */
   const memory = new Map();
@@ -67,7 +67,7 @@
       return fallback;
     }
   }
-  function persist(table) { store.set(KEY(table), JSON.stringify(cache.tables[table])); }
+  function persist(table) { if (silent) return; store.set(KEY(table), JSON.stringify(cache.tables[table])); }
   function persistAll() {
     TABLE_ORDER.forEach(persist);
     store.set(KEY(S.settings.key), JSON.stringify(cache.settings));
@@ -133,7 +133,7 @@
         case 'time':
         case 'color':
           v = String(v);
-          if (!RX[f.type].test(v)) errors[name] = `${U.capitalize(name)} has an invalid ${f.type} format`;
+          if (!RX[f.type].test(v) || (f.type === 'date' && (!Number.isFinite(U.parseDate(v).getTime()) || U.toISODate(U.parseDate(v)) !== v))) errors[name] = `${U.capitalize(name)} has an invalid ${f.type} format`;
           if (f.type === 'color') v = v.toLowerCase();
           break;
         case 'datetime':
@@ -230,9 +230,10 @@
       return { firstRun };
     },
 
-    /** Placeholder for future schema upgrades (v1 → v2 …). */
+    /** Upgrade stored schema while preserving existing IDs and records. */
     migrate(fromVersion) {
-      // Example: if (fromVersion < 2) cache.tables.tasks.forEach(t => { t.newField = null; });
+      // Keep the v1 storage prefix and existing IDs; init creates missing v2 tables.
+      if (fromVersion < 2) cache.settings.focusTimer = null;
       cache.meta.schemaVersion = S.version;
       cache.meta.migratedFrom = fromVersion;
       persistAll();
@@ -373,11 +374,12 @@
       };
     },
 
-    /** Replace all data with a backup. All-or-nothing: on any error nothing changes. */
+    /** Validate the whole backup before writing; validation failures restore the cache. */
     importData(data) {
-      if (!data || data.app !== 'UniTask' || typeof data.tables !== 'object') {
+      if (!data || data.app !== 'UniTask' || !data.tables || typeof data.tables !== 'object' || Array.isArray(data.tables)) {
         throw new Error('This file is not a UniTask backup');
       }
+      if (data.schemaVersion > S.version) throw new Error('This backup was made by a newer UniTask version');
       const snapshot = clone({ tables: cache.tables, settings: cache.settings });
       try {
         DB.withoutEvents(() => {
@@ -390,7 +392,7 @@
               }
             });
           });
-          cache.settings = Object.assign({}, S.settings.defaults, data.settings || {});
+          cache.settings = Object.assign({}, S.settings.defaults, data.settings || {}, { focusTimer: null });
         });
       } catch (e) {
         cache.tables = snapshot.tables;

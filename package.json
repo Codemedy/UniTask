@@ -1,6 +1,6 @@
 {
   "name": "unitask",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "description": "UniTask — Student Productivity Platform (HTML, CSS, JavaScript, LocalStorage)",
   "private": true,
   "scripts": {

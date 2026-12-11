@@ -17,7 +17,7 @@
   const ts = { type: 'datetime' };
 
   UT.SCHEMA = {
-    version: 1,
+    version: 2,
     storagePrefix: 'unitask.v1.',
 
     tables: {
@@ -114,6 +114,26 @@
         }
       },
 
+      studyBlocks: {
+        label: 'Study blocks', idPrefix: 'blk',
+        fields: {
+          id: { type: 'id' }, title: { type: 'string', required: true, max: 120 },
+          taskId: { type: 'ref', ref: 'tasks', onDelete: 'SET NULL' },
+          date: { type: 'date', required: true }, startTime: { type: 'time', required: true },
+          endTime: { type: 'time', required: true }, createdAt: ts, updatedAt: ts
+        },
+        check(row) { return row.endTime <= row.startTime ? { endTime: 'End time must be after start time' } : null; }
+      },
+      focusSessions: {
+        label: 'Focus sessions', idPrefix: 'foc',
+        fields: {
+          id: { type: 'id' }, taskId: { type: 'ref', ref: 'tasks', onDelete: 'SET NULL' },
+          title: { type: 'string', required: true, max: 120 },
+          minutes: { type: 'int', required: true, min: 1, max: 120 },
+          endedAt: { type: 'datetime', required: true }, createdAt: ts, updatedAt: ts
+        }
+      },
+
       /* Audit log written automatically by the DB layer (feeds "Recent activity").
        * entityId is a polymorphic reference: no FK, the row survives deletion. */
       activity: {
@@ -123,7 +143,7 @@
         maxRows: 200,
         fields: {
           id:       { type: 'id' },
-          entity:   { type: 'enum', values: ['courses', 'tasks', 'subtasks', 'classes', 'notes'], required: true },
+          entity:   { type: 'enum', values: ['courses', 'tasks', 'subtasks', 'classes', 'notes', 'studyBlocks', 'focusSessions'], required: true },
           entityId: { type: 'string', required: true },
           action:   { type: 'enum', values: ['created', 'updated', 'completed', 'reopened', 'deleted'], required: true },
           label:    { type: 'string', max: 140 },
@@ -144,7 +164,8 @@
         dayStart: '08:00',
         dayEnd: '19:00',
         upcomingDays: 7,           // dashboard horizon
-        confirmDelete: true
+        confirmDelete: true,
+        focusTimer: null
       }
     }
   };

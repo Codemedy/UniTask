@@ -1,3 +1,5 @@
+> Legacy documentation: describes the original v1 prototype. For the current sprint, use SPRINT2_CHANGELOG.md, SPRINT2_DEFENSE_EN.md and SPRINT2_DEMO_RU.md.
+
 # UniTask: база данных
 
 По ТЗ (раздел 4, *Initial project scope*) данные хранятся **в браузере, в LocalStorage**, без сервера.

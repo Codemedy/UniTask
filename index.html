@@ -61,12 +61,14 @@
         <a href="#/dashboard" data-route="dashboard"><svg><use href="#i-home"/></svg><span>Dashboard</span></a>
         <a href="#/tasks" data-route="tasks"><svg><use href="#i-tasks"/></svg><span>Tasks</span><em class="nav-badge" id="badge-tasks" hidden></em></a>
         <a href="#/schedule" data-route="schedule"><svg><use href="#i-calendar"/></svg><span>Schedule</span></a>
+        <a href="#/planner" data-route="planner"><svg><use href="#i-calendar"/></svg><span>Study planner</span></a>
+        <a href="#/focus" data-route="focus"><svg><use href="#i-clock"/></svg><span>Focus timer</span></a>
         <a href="#/notes" data-route="notes"><svg><use href="#i-note"/></svg><span>Notes</span></a>
         <a href="#/courses" data-route="courses"><svg><use href="#i-book"/></svg><span>Courses</span></a>
         <a href="#/progress" data-route="progress"><svg><use href="#i-chart"/></svg><span>Progress</span></a>
         <a href="#/settings" data-route="settings"><svg><use href="#i-settings"/></svg><span>Settings</span></a>
       </nav>
-      <div class="sidebar-foot">
+      <div class="sidebar-foot"><a href="#/focus" id="focus-mini" class="focus-mini" hidden></a>
         <button class="btn btn-ghost btn-block" id="theme-toggle" type="button" aria-label="Toggle light / dark theme">
           <svg class="only-light"><use href="#i-moon"/></svg><svg class="only-dark"><use href="#i-sun"/></svg>
           <span class="only-light">Dark mode</span><span class="only-dark">Light mode</span>
@@ -99,6 +101,10 @@
   <script src="assets/js/db.js"></script>
   <script src="assets/js/seed.js"></script>
   <script src="assets/js/ui.js"></script>
+  <script src="assets/js/study.js"></script>
+  <script src="assets/js/focus-engine.js"></script>
+  <script src="assets/js/pages/planner.js"></script>
+  <script src="assets/js/pages/focus.js"></script>
   <script src="assets/js/pages/dashboard.js"></script>
   <script src="assets/js/pages/tasks.js"></script>
   <script src="assets/js/pages/schedule.js"></script>

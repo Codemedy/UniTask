@@ -9,7 +9,7 @@
   const esc = U.esc;
   const PRIO_RANK = { high: 0, medium: 1, low: 2 };
 
-  const state = { view: 'open', q: '', course: '', priority: '', sort: 'due' };
+  const state = { view: 'open', q: '', course: '', priority: '', sort: 'due', layout: 'list' };
 
   /* ---------------- editor (modal) ---------------- */
   function openTaskEditor(task, defaults = {}) {
@@ -122,8 +122,8 @@
     return DB.all('tasks', {
       where: (t) => {
         if (state.view === 'open' && t.status === 'done') return false;
-        if (state.view === 'today' && !(t.status !== 'done' && t.dueDate && U.daysUntil(t.dueDate) <= 0)) return false;
-        if (state.view === 'week' && !(t.status !== 'done' && t.dueDate && U.daysUntil(t.dueDate) <= 7)) return false;
+        if (state.view === 'today' && !(t.status !== 'done' && t.dueDate && U.daysUntil(t.dueDate) === 0)) return false;
+        if (state.view === 'week' && !(t.status !== 'done' && t.dueDate && U.daysUntil(t.dueDate) >= 0 && U.daysUntil(t.dueDate) <= 7)) return false;
         if (state.view === 'overdue' && bucketOf(t) !== 'overdue') return false;
         if (state.view === 'done' && t.status !== 'done') return false;
         if (state.course === '_none' ? t.courseId : (state.course && t.courseId !== state.course)) return false;
@@ -199,6 +199,19 @@
     }
   }
 
+  function renderBoard(el,tasks){
+    const courses=DB.index('courses');
+    const columns=[['todo','To do'],['in_progress','In progress'],['done','Done']];
+    el.innerHTML=`<div class="kanban">${columns.map(([status,label])=>{
+      const list=tasks.filter(t=>t.status===status);
+      return `<section class="kanban-column"><h2>${label}<span class="count">${list.length}</span></h2>${list.length?list.map(t=>`<article class="card kanban-task">
+        <button class="text-button" data-edit="${t.id}">${esc(t.title)}</button>
+        ${UI.courseChip(courses.get(t.courseId))}<div class="kanban-meta">${UI.priorityBadge(t.priority)}${UI.dueBadge(t)}</div>
+        <label class="field"><span class="tiny">Move to</span><select data-status-task="${t.id}" aria-label="Status of ${esc(t.title)}">${columns.map(([v,l])=>`<option value="${v}" ${v===status?'selected':''}>${l}</option>`).join('')}</select></label>
+      </article>`).join(''):'<p class="muted small">No matching tasks.</p>'}</section>`;
+    }).join('')}</div>`;
+  }
+
   /** Wire up the shared row interactions (used by Dashboard too). */
   function bindTaskRows(root) {
     root.addEventListener('change', (e) => {
@@ -231,8 +244,8 @@
         const all = DB.all('tasks');
         return {
           open: all.filter((t) => t.status !== 'done').length,
-          today: all.filter((t) => t.status !== 'done' && t.dueDate && U.daysUntil(t.dueDate) <= 0).length,
-          week: all.filter((t) => t.status !== 'done' && t.dueDate && U.daysUntil(t.dueDate) <= 7).length,
+          today: all.filter((t) => t.status !== 'done' && t.dueDate && U.daysUntil(t.dueDate) === 0).length,
+          week: all.filter((t) => t.status !== 'done' && t.dueDate && U.daysUntil(t.dueDate) >= 0 && U.daysUntil(t.dueDate) <= 7).length,
           overdue: all.filter((t) => bucketOf(t) === 'overdue').length,
           done: all.filter((t) => t.status === 'done').length,
           all: all.length
@@ -240,6 +253,7 @@
       };
       view.innerHTML = `
         <div class="toolbar">
+          <div class="toolbar-row"><div class="segmented" aria-label="Task layout"><button class="btn btn-sm" id="task-list-mode" type="button">List</button><button class="btn btn-sm" id="task-board-mode" type="button">Board</button></div><span class="muted small">Use status menus to move tasks between columns.</span></div>
           <div class="tabs" role="tablist" id="task-tabs"></div>
           <div class="toolbar-row">
             <label class="search">${UI.icon('search')}<input type="search" id="task-q" placeholder="Search tasks…" value="${esc(state.q)}" aria-label="Search tasks"></label>
@@ -272,19 +286,26 @@
       view.querySelector('#task-prio').addEventListener('change', (e) => { state.priority = e.target.value; page.update(); });
       view.querySelector('#task-sort').addEventListener('change', (e) => { state.sort = e.target.value; page.update(); });
       document.getElementById('add-task').addEventListener('click', () => openTaskEditor(null, state.course && state.course !== '_none' ? { courseId: state.course } : {}));
+      view.querySelector('#task-list-mode').onclick=()=>{state.layout='list';page.update();};
+      view.querySelector('#task-board-mode').onclick=()=>{state.layout='board';if(state.view==='open')state.view='all';page.update();};
+      els.list.addEventListener('change',e=>{if(e.target.matches('[data-status-task]')){DB.update('tasks',e.target.dataset.statusTask,{status:e.target.value});UI.toast('Task status updated','success');}});
       bindTaskRows(els.list);
       page.update();
     },
 
     update() {
       const n = els.counts();
-      const tabs = [['open', 'Open', n.open], ['today', 'Due today', n.today], ['week', 'This week', n.week], ['overdue', 'Overdue', n.overdue], ['done', 'Completed', n.done], ['all', 'All', n.all]];
+      const tabs = [['open', 'Open', n.open], ['today', 'Due today', n.today], ['week', 'Next 7 days', n.week], ['overdue', 'Overdue', n.overdue], ['done', 'Completed', n.done], ['all', 'All', n.all]];
       els.tabs.innerHTML = tabs.map(([v, l, c]) =>
         `<button type="button" role="tab" data-view="${v}" aria-selected="${state.view === v}" class="tab ${state.view === v ? 'active' : ''} ${v === 'overdue' && c ? 'tab-alert' : ''}">${l}<span class="count">${c}</span></button>`).join('');
       els.course.innerHTML = [['', 'All courses']].concat(UI.F.courseOptions(false), [['_none', 'No course']])
         .map(([v, l]) => `<option value="${esc(v)}" ${v === state.course ? 'selected' : ''}>${esc(l)}</option>`).join('');
       if (state.course && state.course !== '_none' && !DB.get('courses', state.course)) state.course = '';
-      renderList(els.list, filtered());
+      const tasks=filtered();
+      document.getElementById('task-list-mode').setAttribute('aria-pressed',state.layout==='list');
+      document.getElementById('task-board-mode').setAttribute('aria-pressed',state.layout==='board');
+      els.list.className=state.layout==='board'?'':'card card-flush';
+      if(state.layout==='board')renderBoard(els.list,tasks);else renderList(els.list,tasks);
     },
 
     /** Called by the Courses page: open the task list filtered to one course */
