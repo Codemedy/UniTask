@@ -50,7 +50,7 @@
   let root = null;
   const page = {
     title: 'Progress',
-    subtitle: () => 'Task-completion statistics',
+    subtitle: () => 'Study activity, streaks and task statistics',
     actions: () => '',
 
     mount(view) {
@@ -62,7 +62,8 @@
       const tasks = DB.all('tasks');
       const courses = DB.all('courses', { sort: (a, b) => a.name.localeCompare(b.name) });
       if (!tasks.length) {
-        root.innerHTML = `<div class="card">${UI.empty('No data yet', 'Statistics appear once you add and complete tasks.', '<a class="btn btn-primary" href="#/tasks">Go to tasks</a>')}</div>`;
+        const focus = DB.all('focusSessions'); // focus rounds without tasks still make an activity history
+        root.innerHTML = `${focus.length ? UT.Heatmap.render(tasks, focus) : ''}<div class="card">${UI.empty('No data yet', 'Statistics appear once you add and complete tasks.', '<a class="btn btn-primary" href="#/tasks">Go to tasks</a>')}</div>`;
         return;
       }
       const done = tasks.filter((t) => t.status === 'done');
@@ -96,6 +97,8 @@
           <div class="stat"><span class="stat-label">${UI.icon('clock')}On time</span><b class="stat-value">${withDue.length ? U.pct(onTime, withDue.length) + '%' : '—'}</b><span class="muted small">${onTime} of ${withDue.length} finished before the deadline</span></div>
           <div class="stat ${overdue ? 'stat-critical' : ''}"><span class="stat-label">${UI.icon('alert')}Work remaining</span><b class="stat-value">${hoursLeft ? hoursLeft + ' h' : open.length}</b><span class="muted small">${hoursLeft ? `estimated across ${U.plural(open.length, 'open task')}` : 'open tasks'}${overdue ? ` · ${overdue} overdue` : ''}</span></div>
         </section>
+
+        ${UT.Heatmap.render(tasks, DB.all('focusSessions'))}
 
         <div class="progress-grid">
           <section class="card chart-card">
@@ -132,6 +135,9 @@
             </ul>
           </section>
         </div>`;
+      // on narrow screens the heatmap scrolls: show the most recent weeks first
+      const heat = root.querySelector('.heat-scroll');
+      if (heat) heat.scrollLeft = heat.scrollWidth;
     }
   };
 
