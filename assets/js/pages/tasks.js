@@ -9,7 +9,9 @@
   const esc = U.esc;
   const PRIO_RANK = { high: 0, medium: 1, low: 2 };
 
-  const state = { view: 'open', q: '', course: '', priority: '', sort: 'due' };
+  const LAYOUT_KEY = 'unitask.tasks.layout';
+  const savedLayout = () => { try { return localStorage.getItem(LAYOUT_KEY); } catch (e) { return null; } };
+  const state = { view: 'open', q: '', course: '', priority: '', sort: 'due', layout: savedLayout() === 'board' ? 'board' : 'list' };
 
   /* ---------------- editor (modal) ---------------- */
   function openTaskEditor(task, defaults = {}) {
@@ -51,7 +53,8 @@
       body,
       wide: true,
       submitLabel: isNew ? 'Create task' : 'Save changes',
-      footerExtra: isNew ? '' : `<button type="button" class="btn btn-ghost btn-danger-text" id="task-del">${UI.icon('trash')}Delete</button>`,
+      footerExtra: isNew ? '' : `<button type="button" class="btn btn-ghost btn-danger-text" id="task-del">${UI.icon('trash')}Delete</button>
+        ${t.status !== 'done' && UT.Focus.state.phase === 'idle' ? `<button type="button" class="btn btn-ghost" id="task-focus">${UI.icon('focus')}Focus</button>` : ''}`,
       onOpen(dialog) {
         const list = dialog.querySelector('#sub-list');
         const input = dialog.querySelector('#sub-new');
@@ -79,6 +82,8 @@
         dialog.querySelectorAll('[data-note]').forEach((a) => a.addEventListener('click', () => { UI.closeModal(); }));
         const del = dialog.querySelector('#task-del');
         if (del) del.addEventListener('click', () => { UI.closeModal(); UT.actions.remove('tasks', t.id, t.title); });
+        const focus = dialog.querySelector('#task-focus');
+        if (focus) focus.addEventListener('click', () => { UT.Focus.setTask(t.id); UT.Focus.start(); location.hash = '#/focus'; });
         render();
       },
       onSubmit(values) {
@@ -119,13 +124,15 @@
   function filtered() {
     const q = state.q.trim().toLowerCase();
     const courses = DB.index('courses');
+    // the board shows every status in its own column, so the status tabs do not apply
+    const view = state.layout === 'board' ? 'all' : state.view;
     return DB.all('tasks', {
       where: (t) => {
-        if (state.view === 'open' && t.status === 'done') return false;
-        if (state.view === 'today' && !(t.status !== 'done' && t.dueDate && U.daysUntil(t.dueDate) <= 0)) return false;
-        if (state.view === 'week' && !(t.status !== 'done' && t.dueDate && U.daysUntil(t.dueDate) <= 7)) return false;
-        if (state.view === 'overdue' && bucketOf(t) !== 'overdue') return false;
-        if (state.view === 'done' && t.status !== 'done') return false;
+        if (view === 'open' && t.status === 'done') return false;
+        if (view === 'today' && !(t.status !== 'done' && t.dueDate && U.daysUntil(t.dueDate) <= 0)) return false;
+        if (view === 'week' && !(t.status !== 'done' && t.dueDate && U.daysUntil(t.dueDate) <= 7)) return false;
+        if (view === 'overdue' && bucketOf(t) !== 'overdue') return false;
+        if (view === 'done' && t.status !== 'done') return false;
         if (state.course === '_none' ? t.courseId : (state.course && t.courseId !== state.course)) return false;
         if (state.priority && t.priority !== state.priority) return false;
         if (q) {
@@ -247,16 +254,23 @@
             <select id="task-prio" aria-label="Filter by priority">
               <option value="">Any priority</option><option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option>
             </select>
+            <div class="segmented" role="group" aria-label="Layout">
+              <button type="button" data-layout="list" aria-label="List view" title="List">${UI.icon('list')}<span>List</span></button>
+              <button type="button" data-layout="board" aria-label="Board view" title="Board">${UI.icon('board')}<span>Board</span></button>
+            </div>
             <select id="task-sort" aria-label="Sort">
               <option value="due">Sort: deadline</option><option value="priority">Sort: priority</option>
               <option value="created">Sort: newest</option><option value="title">Sort: A–Z</option>
             </select>
           </div>
         </div>
-        <div id="task-results" class="card card-flush"></div>`;
+        <div id="task-results" class="card card-flush"></div>
+        <div id="task-board"></div>`;
       els = {
         tabs: view.querySelector('#task-tabs'),
         list: view.querySelector('#task-results'),
+        board: view.querySelector('#task-board'),
+        layout: view.querySelectorAll('[data-layout]'),
         course: view.querySelector('#task-course'),
         counts
       };
@@ -272,7 +286,15 @@
       view.querySelector('#task-prio').addEventListener('change', (e) => { state.priority = e.target.value; page.update(); });
       view.querySelector('#task-sort').addEventListener('change', (e) => { state.sort = e.target.value; page.update(); });
       document.getElementById('add-task').addEventListener('click', () => openTaskEditor(null, state.course && state.course !== '_none' ? { courseId: state.course } : {}));
+      view.querySelector('.segmented').addEventListener('click', (e) => {
+        const b = e.target.closest('[data-layout]');
+        if (!b) return;
+        state.layout = b.dataset.layout;
+        try { localStorage.setItem(LAYOUT_KEY, state.layout); } catch (err) { /* storage blocked */ }
+        page.update();
+      });
       bindTaskRows(els.list);
+      UT.Board.bind(els.board);
       page.update();
     },
 
@@ -284,7 +306,13 @@
       els.course.innerHTML = [['', 'All courses']].concat(UI.F.courseOptions(false), [['_none', 'No course']])
         .map(([v, l]) => `<option value="${esc(v)}" ${v === state.course ? 'selected' : ''}>${esc(l)}</option>`).join('');
       if (state.course && state.course !== '_none' && !DB.get('courses', state.course)) state.course = '';
-      renderList(els.list, filtered());
+      const board = state.layout === 'board';
+      els.layout.forEach((b) => b.setAttribute('aria-pressed', b.dataset.layout === state.layout));
+      els.tabs.hidden = board;
+      els.list.hidden = board;
+      els.board.hidden = !board;
+      if (board) UT.Board.render(els.board, filtered());
+      else renderList(els.list, filtered());
     },
 
     /** Called by the Courses page: open the task list filtered to one course */

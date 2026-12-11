@@ -1,0 +1,47 @@
+/* UniTask — Kanban board and the List / Board switch on the Tasks page */
+
+.segmented { display: inline-flex; padding: 3px; gap: 2px; border-radius: 11px; background: var(--surface-2); border: 1px solid var(--border); }
+.segmented button { display: inline-flex; align-items: center; gap: 6px; border: 0; background: none; color: var(--text-muted); padding: 6px 12px; border-radius: 8px; font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer; transition: background .15s, color .15s, box-shadow .15s; }
+.segmented button svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.segmented button:hover { color: var(--text); }
+.segmented button[aria-pressed="true"] { background: var(--surface); color: var(--text); box-shadow: var(--shadow-sm); }
+@media (max-width: 640px) { .segmented button span { display: none; } }
+
+.board { display: grid; grid-template-columns: repeat(3, minmax(232px, 1fr)); gap: 14px; align-items: start; overflow-x: auto; padding-bottom: 6px; scroll-snap-type: x proximity; }
+.kcol { scroll-snap-align: start; }
+@media (max-width: 640px) { .board { grid-template-columns: repeat(3, 84%); scroll-snap-type: x mandatory; } }
+
+.kcol { --col: var(--text-muted); display: flex; flex-direction: column; min-height: 220px; padding: 12px; border-radius: var(--radius); background: var(--surface-2); border: 1px solid var(--border); transition: background .15s, border-color .15s, box-shadow .15s; }
+.kcol-in_progress { --col: var(--accent); }
+.kcol-done { --col: var(--good); }
+.kcol-head { display: flex; align-items: center; gap: 8px; padding: 2px 4px 12px; }
+.kcol-head h3 { margin: 0; font-size: 14px; font-weight: 700; }
+.kcol-head .count { margin-right: auto; }
+.kcol-head .icon-btn { margin: -4px -4px -4px 0; }
+.kcol-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--col); box-shadow: 0 0 0 4px color-mix(in srgb, var(--col) 18%, transparent); }
+.kcol-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.kcol-empty { display: none; margin: 0; padding: 22px 12px; text-align: center; font-size: 13px; color: var(--text-muted); border: 1.5px dashed var(--border-strong); border-radius: var(--radius-sm); }
+.kcol-list:empty + .kcol-empty { display: block; }
+.kcol.drop-target { border-color: var(--col); background: color-mix(in srgb, var(--col) 9%, var(--surface-2)); box-shadow: inset 0 0 0 1px var(--col); }
+.kcol.drop-target .kcol-empty { border-color: var(--col); color: var(--col); }
+
+.kcard { position: relative; padding: 12px 14px 12px 16px; border-radius: var(--radius-sm); background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow-sm); cursor: grab; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; transition: transform .15s, box-shadow .15s, border-color .15s; overflow: hidden; }
+.kcard::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 4px; background: var(--course); }
+.kcard:hover { transform: translateY(-2px); box-shadow: var(--shadow); border-color: var(--border-strong); }
+.kcard:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.kcard-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 12.5px; }
+.kcard-title { margin: 0; font-weight: 600; line-height: 1.35; }
+.kcard-desc { margin: 4px 0 0; font-size: 13px; color: var(--text-muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.kcard-foot .chip { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kcard-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; }
+.kcard-foot:empty { display: none; }
+.kcard-subs { flex: none; display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-muted); margin-left: auto; }
+.kcol-done .kcard-title { text-decoration: line-through; color: var(--text-muted); }
+.kcol-done .kcard { opacity: .85; }
+
+.kcard-placeholder { opacity: .35; transform: none !important; border-style: dashed; box-shadow: none; }
+.kcard-ghost { position: fixed; left: 0; top: 0; z-index: 100; pointer-events: none; cursor: grabbing; box-shadow: 0 18px 40px -8px rgba(0, 0, 0, .35); border-color: var(--accent); transition: none; will-change: transform; }
+body.is-dragging, body.is-dragging * { cursor: grabbing !important; }
+.kcard-in { animation: kcard-in .45s cubic-bezier(.2, .9, .3, 1.3); }
+@keyframes kcard-in { from { transform: scale(.92); box-shadow: 0 0 0 3px var(--accent); } to { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .kcard, .kcol { transition: none; } .kcard-in { animation: none; } }
