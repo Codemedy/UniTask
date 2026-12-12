@@ -32,9 +32,9 @@
 
   function controls(st) {
     const btn = (act, label, cls = 'btn-ghost', ic = '') => `<button type="button" class="btn ${cls}" data-act="${act}">${ic ? UI.icon(ic) : ''}${label}</button>`;
-    if (st.phase === 'idle') return btn('start', 'Start focus', 'btn-primary btn-lg');
+    if (st.phase === 'idle') return btn('start', 'Start focus', 'btn-primary btn-lg') + btn('break', '5-minute break');
     const main = st.running ? btn('pause', 'Pause', 'btn-primary btn-lg') : btn('resume', 'Resume', 'btn-primary btn-lg');
-    return main + (st.phase === 'break' ? btn('skip', 'Skip break') : btn('stop', 'Finish early'));
+    return main + (st.phase === 'break' ? btn('skip', 'Skip break') : btn('stop', 'Finish early')) + btn('reset', 'Reset');
   }
 
   function taskOptions(selected) {
@@ -44,6 +44,7 @@
 
   /* ---------- statistics ---------- */
   function stats() {
+    const history = DB.all('focusSessions', { sort: (a, b) => (b.endedAt || b.startedAt).localeCompare(a.endedAt || a.startedAt) }).slice(0, 8);
     const byDay = UT.Focus.minutesByDay();
     const today = U.todayISO();
     const days = Array.from({ length: 7 }, (_, i) => U.isoPlusDays(i - 6));
@@ -88,7 +89,13 @@
           return `<li style="--course:${c ? esc(c.color) : 'var(--border-strong)'}"><span class="fc-name">${c ? esc(c.name) : 'No course'}</span><span class="fc-min">${hm(m)}</span>
             <span class="fc-bar"><i style="width:${(m / top) * 100}%"></i></span></li>`;
         }).join('')}</ul>` : '<p class="muted">Finish a focus round to see where your time goes.</p>'}
-      </div>`;
+      </div>
+      <section class="card"><h3 class="card-title">Recent sessions</h3>
+        ${history.length ? `<ul class="focus-history">${history.map(s => {
+          const label = s.title || DB.get('tasks', s.taskId)?.title || courses.get(s.courseId)?.name || 'Independent study';
+          return `<li><div><b translate="no">${esc(label)}</b><small class="muted">${esc(U.formatDateTime(s.endedAt || s.startedAt))}</small></div><span class="pill">${hm(s.minutes)}</span></li>`;
+        }).join('')}</ul>` : '<p class="muted">No sessions yet. Complete a timer to start your history.</p>'}
+      </section>`;
   }
 
   let els = null;
@@ -148,10 +155,16 @@
       };
       els.presets.addEventListener('click', (e) => { const b = e.target.closest('[data-min]'); if (b) UT.Focus.setMinutes(Number(b.dataset.min)); });
       els.task.addEventListener('change', (e) => UT.Focus.setTask(e.target.value));
-      els.controls.addEventListener('click', (e) => {
+      els.controls.addEventListener('click', async (e) => {
         const b = e.target.closest('[data-act]');
         if (!b) return;
-        ({ start: UT.Focus.start, pause: UT.Focus.pause, resume: UT.Focus.resume, stop: UT.Focus.stop, skip: UT.Focus.skipBreak })[b.dataset.act]();
+        if (b.dataset.act === 'reset') {
+          const current = UT.Focus.state;
+          const phase = current.phase;
+          if (await UI.confirm({ title: 'Discard this timer?', message: 'This unfinished session will not be added to your history.', confirmLabel: 'Discard' }) && UT.Focus.state === current && current.phase === phase) UT.Focus.reset();
+          return;
+        }
+        ({ break: UT.Focus.startBreak, start: UT.Focus.start, pause: UT.Focus.pause, resume: UT.Focus.resume, stop: UT.Focus.stop, skip: UT.Focus.skipBreak })[b.dataset.act]();
       });
       if (unsubscribe) unsubscribe();
       unsubscribe = UT.Focus.subscribe(paint);

@@ -19,7 +19,7 @@
   }
 
   function dayItems(iso, tasksByDay, classesByDay) {
-    return { tasks: tasksByDay.get(iso) || [], classes: classesByDay.get(U.isoWeekday(U.parseDate(iso))) || [] };
+    return { blocks: DB.all('studyBlocks', { where: b => b.date === iso, sort: (a,b) => a.startTime.localeCompare(b.startTime) }), tasks: tasksByDay.get(iso) || [], classes: classesByDay.get(U.isoWeekday(U.parseDate(iso))) || [] };
   }
 
   function chip(t, courses) {
@@ -40,6 +40,8 @@
         const c = courses.get(k.courseId);
         return `<li style="--course:${c ? esc(c.color) : 'var(--border-strong)'}"><span class="cal-time">${k.startTime}–${k.endTime}</span><span><b>${esc(c ? c.name : 'Class')}</b><small class="muted">${U.capitalize(k.kind)}${k.location ? ` · ${esc(k.location)}` : ''}</small></span></li>`;
       }).join('')}</ul>` : ''}
+      ${items.blocks.length ? `<h4 class="cal-sub">Study blocks</h4><ul class="cal-classes">${items.blocks.map(b =>
+        `<li style="--course:var(--accent)"><span class="cal-time">${b.startTime}–${b.endTime}</span><button type="button" class="text-button" translate="no" data-study-id="${esc(b.id)}">${esc(b.title)}</button></li>`).join('')}</ul>` : ''}
       <h4 class="cal-sub">Deadlines</h4>
       ${items.tasks.length ? `<ul class="task-list cal-tasks">${items.tasks.map((t) => UT.taskRow(t, courses, new Map())).join('')}</ul>`
         : `<p class="muted small cal-none">${d.getDay() === 0 || d.getDay() === 6 ? 'Nothing due — enjoy the weekend.' : 'Nothing due on this day.'}</p>`}`;
@@ -56,14 +58,10 @@
       if (!state.month) { const t = U.today(); state.month = new Date(t.getFullYear(), t.getMonth(), 1); }
       if (!state.selected) state.selected = U.todayISO();
       view.innerHTML = '<div class="cal-layout"><section class="card cal-card" id="cal-month"></section><aside class="card cal-detail" id="cal-detail"></aside></div>';
-      document.getElementById('ics-export').addEventListener('click', () => {
-        const data = { tasks: DB.all('tasks'), classes: DB.all('classes'), courses: DB.all('courses') };
-        const n = data.tasks.filter((t) => t.dueDate && t.status !== 'done').length;
-        if (!n && !data.classes.length) { UI.toast('Nothing to export yet: add deadlines or classes first'); return; }
-        UT.ICS.download(data);
-        UI.toast(`Exported ${U.plural(n, 'deadline')} and ${U.plural(data.classes.length, 'weekly class', 'weekly classes')}`, 'success');
-      });
+      document.getElementById('ics-export').onclick = UT.Study.downloadCalendar;
       view.addEventListener('click', (e) => {
+        const study = e.target.closest('[data-study-id]');
+        if (study) return UT.openStudyEditor(DB.get('studyBlocks', study.dataset.studyId));
         const nav = e.target.closest('[data-nav]');
         if (nav) {
           const step = Number(nav.dataset.nav);
@@ -118,7 +116,7 @@
         const cls = ['cal-day', date.getMonth() !== m && 'is-out', iso === today && 'is-today', iso === state.selected && 'is-selected', U.isoWeekday(date) > 5 && 'is-weekend', overdue && 'has-overdue'].filter(Boolean).join(' ');
         return `<button type="button" class="${cls}" data-day="${iso}" aria-pressed="${iso === state.selected}"
             aria-label="${esc(U.formatDate(iso, { weekday: true }))}: ${U.plural(it.tasks.length, 'deadline')}, ${U.plural(it.classes.length, 'class', 'classes')}">
-          <span class="cal-num">${date.getDate()}</span>
+          <span class="cal-num">${date.getDate()}${it.blocks.length ? '<i class="study-marker" aria-hidden="true"></i>' : ''}</span>
           ${it.classes.length ? `<span class="cal-dots" aria-hidden="true">${it.classes.slice(0, 4).map((k) => `<i style="background:${esc((courses.get(k.courseId) || {}).color || 'var(--text-muted)')}"></i>`).join('')}</span>` : ''}
           <span class="cal-chips">${it.tasks.slice(0, MAX_CHIPS).map((t) => chip(t, courses)).join('')}${it.tasks.length > MAX_CHIPS ? `<span class="cal-more">+${it.tasks.length - MAX_CHIPS} more</span>` : ''}</span>
           ${it.tasks.length ? `<span class="cal-count" aria-hidden="true">${it.tasks.length}</span>` : ''}

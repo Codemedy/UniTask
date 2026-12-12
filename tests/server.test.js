@@ -172,3 +172,25 @@ test('bad bodies get a clear 4xx: oversized, null, and two registrations for one
   ]);
   assert.deepEqual([r1.status, r2.status].sort(), [201, 409]);
 });
+
+test('study blocks and focus snapshots sync and survive removal of their task', async () => {
+  const a = client();
+  await a('auth/register', { email: 'plan@example.com', password: 'example-pass' });
+  const base = {createdAt:now,updatedAt:now,title:'Review',taskId:'tsk_link'};
+  const block = {...base,id:'blk_a',date:'2026-12-14',startTime:'12:00',endTime:'13:00'};
+  const s = await a('sync',{ops:[
+    {op:'upsert',table:'tasks',row:task('tsk_link',null)},
+    {op:'upsert',table:'studyBlocks',row:block},
+    {op:'upsert',table:'focusSessions',row:{...base,id:'fcs_1',minutes:15,startedAt:now,endedAt:now}},
+    {op:'upsert',table:'activity',row:{id:'act_a',entity:'studyBlocks',entityId:'blk_a',action:'created',label:'Review',createdAt:now}}
+  ]});
+  assert.equal(s.status,200);
+  assert.equal((await a('data')).body.tables.studyBlocks[0].taskId,'tsk_link');
+  assert.equal((await a('sync',{ops:[{op:'delete',table:'tasks',id:'tsk_link'}]})).status,200);
+  const {tables} = (await a('data')).body;
+  assert.equal(tables.studyBlocks[0].taskId,null);
+  assert.equal(tables.focusSessions[0].taskId,null);
+  assert.equal(tables.focusSessions[0].title,'Review');
+  assert.equal(tables.focusSessions[0].endedAt,now);
+  assert.equal(tables.activity[0].entity,'studyBlocks');
+});

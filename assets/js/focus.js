@@ -50,7 +50,12 @@
     const minutes = Math.floor(ms / MIN);
     if (minutes < 1) return;
     const task = state.taskId && DB.get('tasks', state.taskId);
-    DB.insert('focusSessions', { taskId: task ? task.id : null, courseId: task ? task.courseId : null, minutes, startedAt: state.startedAt });
+    if (state.sessionId && DB.get('focusSessions', state.sessionId)) return;
+    DB.insert('focusSessions', {
+      id: state.sessionId, taskId: task ? task.id : null, courseId: task ? task.courseId : null,
+      title: state.title || task?.title || 'Independent study', minutes, startedAt: state.startedAt,
+      endedAt: new Date(state.running ? Math.min(Date.now(), state.endsAt) : Date.now()).toISOString()
+    }, { keepId: true });
   }
 
   function emit() {
@@ -62,6 +67,10 @@
     emit();
   }
   function run(phase, minutes) {
+    if (phase === 'focus') {
+      state.sessionId = U.uid('fcs');
+      state.title = DB.get('tasks', state.taskId)?.title || 'Independent study';
+    }
     state.phase = phase;
     state.total = minutes * MIN;
     state.left = state.total;
@@ -85,7 +94,7 @@
   }
 
   function finish() {
-    if (finishedElsewhere()) return;
+    if (DB.persistent && finishedElsewhere()) return;
     chime();
     if (state.phase === 'focus') {
       record(state.total);
@@ -100,6 +109,13 @@
       UT.Notify.showSystem(UT.I18n.t('UniTask focus'), UT.I18n.t('Break is over — ready for the next round?'), 'unitask-focus', 'focus');
       stop();
     }
+  }
+
+  function reset() {
+    clearInterval(timer);
+    state = idle();
+    save();
+    emit();
   }
 
   function stop() {
@@ -131,9 +147,18 @@
     get state() { return state; },
     remaining,
     subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); },
-    setMinutes(m) { if (state.phase !== 'idle') return; state.focusMinutes = m; state.left = state.total = m * MIN; save(); emit(); },
-    setTask(id) { state.taskId = id || null; save(); emit(); },
-    start() { run('focus', state.focusMinutes); },
+    reset,
+    startBreak() { if (state.phase === 'idle') run('break', BREAK.short); },
+    setMinutes(m) {
+      if (!Number.isInteger(m) || m < 1 || m > 120) throw new Error('Choose 1 to 120 minutes');
+      if (state.phase !== 'idle') return; state.focusMinutes = m; state.left = state.total = m * MIN; save(); emit(); },
+    setTask(id) {
+      if (id && !DB.get('tasks', id)) throw new Error('The selected task no longer exists');
+      state.taskId = id || null; save(); emit(); },
+    start() {
+      if (state.phase !== 'idle') throw new Error('Finish or reset the current timer first');
+      run('focus', state.focusMinutes);
+    },
     pause() { if (!state.running) return; state.left = remaining(); state.running = false; clearInterval(timer); save(); emit(); },
     resume() { if (state.running || state.phase === 'idle') return; state.endsAt = Date.now() + state.left; state.running = true; save(); timer = setInterval(tick, 500); emit(); },
     stop,
@@ -148,6 +173,9 @@
 
     init() {
       load();
+      DB.subscribe(evt => {
+        if (evt.table === '*' && (evt.action === 'import' || evt.action === 'reset')) reset();
+      });
       UI.$('.topbar-title').insertAdjacentHTML('afterend',
         '<a class="focus-pill" id="focus-pill" href="#/focus" hidden aria-label="Focus timer"><i></i><b></b><span></span></a>');
       addEventListener('hashchange', renderPill);

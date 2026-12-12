@@ -7,7 +7,7 @@
 
   const { U, DB, UI } = UT;
   const $ = UI.$;
-  const ROUTES = ['dashboard', 'tasks', 'focus', 'schedule', 'calendar', 'notes', 'courses', 'grades', 'progress', 'settings'];
+  const ROUTES = ['dashboard', 'tasks', 'focus', 'schedule', 'planner', 'calendar', 'notes', 'courses', 'grades', 'progress', 'settings'];
   let current = null;
 
   /* ---------- theme ---------- */
@@ -26,7 +26,7 @@
     async remove(table, id, label) {
       const plan = DB.previewDelete(table, id);
       const details = UI.describeDeletePlan(plan);
-      const nouns = { tasks: 'task', notes: 'note', classes: 'class', courses: 'course', grades: 'mark' };
+      const nouns = { tasks: 'task', notes: 'note', classes: 'class', courses: 'course', grades: 'mark', studyBlocks: 'study block' };
       if (DB.settings().confirmDelete || details) {
         const ok = await UI.confirm({
           title: `Delete ${nouns[table]}?`,

@@ -46,6 +46,8 @@
       onSubmit(values) {
         values.day = Number(values.day);
         const clash = values.startTime && values.endTime && values.endTime > values.startTime && overlaps(values, c.id);
+        const studyClash = DB.all('studyBlocks').find(b => b.date >= U.todayISO() && U.isoWeekday(U.parseDate(b.date)) === values.day && values.startTime < b.endTime && b.startTime < values.endTime);
+        if (studyClash) throw new DB.ValidationError({ startTime: `Overlaps with study block on ${studyClash.date} (${studyClash.startTime}–${studyClash.endTime})` });
         if (clash) {
           const other = DB.get('courses', clash.courseId);
           throw new DB.ValidationError({ startTime: `Overlaps with ${other ? other.name : 'another class'} (${clash.startTime}–${clash.endTime})` });
@@ -63,11 +65,12 @@
       const mins = DB.all('classes').reduce((s, c) => s + U.timeToMin(c.endTime) - U.timeToMin(c.startTime), 0);
       return `${U.plural(DB.count('classes'), 'class', 'classes')} per week · ${(mins / 60).toFixed(1).replace('.0', '')} h in class`;
     },
-    actions: () => `<button class="btn btn-primary" id="add-class">${UI.icon('plus')}<span>Add class</span></button>`,
+    actions: () => `<button class="btn btn-ghost" id="schedule-export">${UI.icon('download')}<span>Export calendar</span></button><button class="btn btn-primary" id="add-class">${UI.icon('plus')}<span>Add class</span></button>`,
 
     mount(view) {
       view.innerHTML = `<div id="sched"></div>`;
       els = { box: view.querySelector('#sched') };
+      document.getElementById('schedule-export').onclick = UT.Study.downloadCalendar;
       document.getElementById('add-class').addEventListener('click', () => openClassEditor(null));
       view.addEventListener('click', (e) => {
         const b = e.target.closest('[data-class]');

@@ -69,7 +69,7 @@
       return fallback;
     }
   }
-  function persist(table) { store.set(KEY(table), JSON.stringify(cache.tables[table])); }
+  function persist(table) { if (silent) return; store.set(KEY(table), JSON.stringify(cache.tables[table])); }
   function persistAll() {
     TABLE_ORDER.forEach(persist);
     store.set(KEY(S.settings.key), JSON.stringify(cache.settings));
@@ -87,6 +87,15 @@
     return d;
   }
   const clone = (o) => JSON.parse(JSON.stringify(o));
+
+  // The standalone sprint build stored the end time, main stored the start.
+  function sessionWithStart(row) {
+    if (row.startedAt || !row.endedAt) return row;
+    const ms = Date.parse(row.endedAt) - Number(row.minutes) * 60000;
+    if (!Number.isFinite(ms)) return row;
+    const task = cache.tables.tasks.find(t => t.id === row.taskId);
+    return { ...row, startedAt: new Date(ms).toISOString(), courseId: row.courseId || task?.courseId || null };
+  }
 
   /* ---------- validation & normalisation ---------- */
   const RX = {
@@ -137,7 +146,7 @@
         case 'time':
         case 'color':
           v = String(v);
-          if (!RX[f.type].test(v)) errors[name] = `${U.capitalize(name)} has an invalid ${f.type} format`;
+          if (!RX[f.type].test(v) || (f.type === 'date' && (!Number.isFinite(U.parseDate(v).getTime()) || U.toISODate(U.parseDate(v)) !== v))) errors[name] = `${U.capitalize(name)} has an invalid ${f.type} format`;
           if (f.type === 'color') v = v.toLowerCase();
           break;
         case 'datetime':
@@ -237,9 +246,19 @@
       return { firstRun };
     },
 
-    /** Placeholder for future schema upgrades (v1 → v2 …). */
+    /** Upgrade stored schema while preserving existing IDs and records. */
     migrate(fromVersion) {
-      // Example: if (fromVersion < 2) cache.tables.tasks.forEach(t => { t.newField = null; });
+      cache.tables.focusSessions = cache.tables.focusSessions.map(sessionWithStart);
+      const t = cache.settings.focusTimer;
+      if (t && !store.get(KEY('focus')) && Number.isInteger(t.minutes) && t.minutes > 0 && t.minutes <= 120) {
+        const total = t.minutes * 60000;
+        store.set(KEY('focus'), JSON.stringify({
+          phase: t.mode === 'break' ? 'break' : 'focus', running: t.running,
+          endsAt: t.endsAt, left: t.remainingMs, total, focusMinutes: t.mode === 'break' ? 25 : t.minutes,
+          startedAt: new Date(t.endsAt - total).toISOString(), taskId: t.taskId, title: t.title, sessionId: t.id, round: 0
+        }));
+      }
+      delete cache.settings.focusTimer;
       cache.meta.schemaVersion = S.version;
       cache.meta.migratedFrom = fromVersion;
       persistAll();
@@ -289,7 +308,7 @@
 
     /* --- write --- */
     insert(table, data, opts = {}) {
-      const row = normalize(table, data, null);
+      const row = normalize(table, table === 'focusSessions' ? sessionWithStart(data) : data, null);
       const now = new Date().toISOString();
       const id = opts.keepId && data.id ? String(data.id) : U.uid(def(table).idPrefix);
       if (cache.tables[table].some((r) => r.id === id)) throw new ValidationError({ id: `Duplicate primary key ${id}` });
@@ -400,11 +419,12 @@
       };
     },
 
-    /** Replace all data with a backup. All-or-nothing: on any error nothing changes. */
+    /** Validate the whole backup before writing; validation failures restore the cache. */
     importData(data) {
-      if (!data || data.app !== 'UniTask' || typeof data.tables !== 'object') {
+      if (!data || data.app !== 'UniTask' || !data.tables || typeof data.tables !== 'object' || Array.isArray(data.tables)) {
         throw new Error('This file is not a UniTask backup');
       }
+      if (data.schemaVersion > S.version) throw new Error('This backup was made by a newer UniTask version');
       const snapshot = clone({ tables: cache.tables, settings: cache.settings });
       try {
         DB.withoutEvents(() => {
@@ -418,12 +438,14 @@
             });
           });
           cache.settings = Object.assign({}, S.settings.defaults, data.settings || {});
+          delete cache.settings.focusTimer;
         });
       } catch (e) {
         cache.tables = snapshot.tables;
         cache.settings = snapshot.settings;
         throw e;
       }
+      store.remove(KEY('focus'));
       persistAll();
       push({ op: 'replace' });
       emit({ table: '*', action: 'import' });
@@ -437,6 +459,7 @@
       cache.settings = Object.assign({}, S.settings.defaults, keepTheme ? { theme: keepTheme } : {});
       cache.meta = { schemaVersion: S.version, createdAt: new Date().toISOString() };
       if (withDemo && UT.seedDemo) DB.withoutEvents(() => UT.seedDemo(DB));
+      store.remove(KEY('focus'));
       persistAll();
       push({ op: 'replace' });
       emit({ table: '*', action: 'reset' });

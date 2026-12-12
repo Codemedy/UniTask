@@ -1,3 +1,5 @@
+> Документ описывает исходную архитектуру. Для текущей версии см. README.md, assets/js/schema.js и server/schema.sql. Для гостя используется LocalStorage; серверные аккаунты синхронизируют данные с SQLite.
+
 # UniTask: база данных
 
 По ТЗ (раздел 4, *Initial project scope*) данные хранятся **в браузере, в LocalStorage**, без сервера.

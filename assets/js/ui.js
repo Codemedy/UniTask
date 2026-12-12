@@ -63,7 +63,19 @@
     const form = $('form', root);
 
     root.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', closeModal));
-    root.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
+    root.onkeydown = (e) => {
+      if (e.key === 'Escape') { e.preventDefault(); closeModal(); return; }
+      if (e.key !== 'Tab') return;
+      const items = [...dialog.querySelectorAll('button, input, select, textarea, a[href], [tabindex]')]
+        .filter((el) => !el.disabled && el.tabIndex >= 0 && el.getClientRects().length);
+      const first = items[0], last = items[items.length - 1];
+      if (!first) return;
+      if (e.shiftKey && (document.activeElement === first || !dialog.contains(document.activeElement))) {
+        e.preventDefault(); last.focus();
+      } else if (!e.shiftKey && (document.activeElement === last || !dialog.contains(document.activeElement))) {
+        e.preventDefault(); first.focus();
+      }
+    };
 
     form.addEventListener('submit', (e) => {
       e.preventDefault();
@@ -179,7 +191,7 @@
   }
   /** Human-readable summary of a delete plan from DB.previewDelete */
   function describeDeletePlan(plan) {
-    const names = { tasks: 'task', subtasks: 'subtask', classes: 'class', notes: 'note', courses: 'course', grades: 'mark', focusSessions: 'focus session' };
+    const names = { tasks: 'task', subtasks: 'subtask', classes: 'class', notes: 'note', courses: 'course', grades: 'mark', studyBlocks: 'study block', focusSessions: 'focus session' };
     const parts = [];
     Object.entries(plan.cascade).forEach(([t, n]) => parts.push(`<li><b>${U.plural(n, names[t], t === 'classes' ? 'classes' : undefined)}</b> will also be deleted</li>`));
     Object.entries(plan.unlink).forEach(([t, n]) => parts.push(`<li>${U.plural(n, names[t], t === 'classes' ? 'classes' : undefined)} will be kept but unlinked</li>`));

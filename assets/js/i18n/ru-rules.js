@@ -35,6 +35,7 @@
       tasks: 'задачи', subtasks: 'подзадачи', courses: 'курсы', classes: 'занятия', notes: 'заметки', grades: 'оценки', focusSessions: 'сессии фокуса'
     },
     counted: {
+      'study block|study blocks': ['учебный блок', 'учебных блока', 'учебных блоков'],
       'task|tasks': ['задача', 'задачи', 'задач'],
       'open task|open tasks': ['открытая задача', 'открытые задачи', 'открытых задач'],
       'completed task|completed tasks': ['выполненная задача', 'выполненные задачи', 'выполненных задач'],
@@ -62,6 +63,12 @@
       jul: 'июл', aug: 'авг', sep: 'сен', oct: 'окт', nov: 'ноя', dec: 'дек'
     },
     patterns: [
+      [/^([\d.]+) h planned$/, 'Запланировано: $1 ч'],
+      [/^Free slot: (.+)\. Review and save to reserve it\.$/, 'Свободно: $1. Проверьте время и сохраните блок.'],
+      [/^Add study block on (.+)$/, 'Запланировать учёбу на $1'],
+      [/^Status of (.+)$/, 'Статус: $1'],
+      [/^Overlaps with study block on (.+)$/, 'Пересечение с учебным блоком: $1'],
+
       // labels that carry a user's title
       [/^(.+)\. Enter to edit, Shift and arrow keys to move$/, '$1. Enter — изменить, Shift и стрелки — переместить'],
       [/^Complete (.+)$/, 'Выполнить: $1'],

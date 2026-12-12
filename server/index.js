@@ -212,7 +212,10 @@ if (require.main === module) {
   createApp({ dbFile }).listen(port, '0.0.0.0', () => {
     console.log(`UniTask server is running (database: ${path.relative(ROOT, dbFile)})`);
     console.log(`  This computer: http://localhost:${port}`);
-    Object.values(os.networkInterfaces()).flat()
+    let interfaces;
+    try { interfaces = os.networkInterfaces(); }
+    catch { return; } // LAN discovery may be blocked even when localhost works.
+    Object.values(interfaces).flat()
       .filter((i) => i && i.family === 'IPv4' && !i.internal)
       .forEach((i) => console.log(`  Same Wi-Fi:    http://${i.address}:${port}`));
   });

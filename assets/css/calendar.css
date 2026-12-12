@@ -59,3 +59,5 @@
 .cal-tasks .task { grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; }
 .cal-tasks .task-side { grid-column: 2; }
 .cal-tasks .task-title { white-space: normal; }
+
+.study-marker { display:inline-block; width:6px; height:6px; border-radius:50%; background:currentColor; margin-left:3px; vertical-align:middle; }

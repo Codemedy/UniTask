@@ -572,7 +572,7 @@ table.data .num { text-align: right; font-variant-numeric: tabular-nums; }
 
 /* ===================== 11. Settings ===================== */
 .settings-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
-@media (max-width: 1000px) { .settings-grid { grid-template-columns: 1fr; } }
+@media (max-width: 1000px) { .settings-grid { grid-template-columns: minmax(0, 1fr); } }
 .segmented { display: inline-flex; padding: 3px; gap: 3px; border-radius: 12px; background: var(--surface-2); flex-wrap: wrap; }
 .seg-opt input { position: absolute; opacity: 0; }
 .seg-opt span { display: inline-flex; align-items: center; gap: 7px; padding: 7px 14px; border-radius: 9px; font-weight: 600; font-size: 14px; color: var(--text-2); cursor: pointer; }
@@ -591,3 +591,43 @@ pre.json {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* ===================== Sprint 2: study workspace ===================== */
+.sidebar { overflow-y: auto; }
+.eyebrow { font-size: 10.5px; font-weight: 750; letter-spacing: .08em; color: var(--text-muted); }
+.study-banner { display:flex; align-items:center; justify-content:space-between; gap:20px; padding:22px; margin-bottom:18px; border:1px solid var(--border); border-radius:var(--radius); background:linear-gradient(120deg,var(--accent-soft),var(--surface)); }
+.study-banner h3 { margin:5px 0; font-size:20px; }
+.btn-row { flex-wrap:wrap; }
+.text-button { border:0; background:transparent; padding:0; text-align:left; font-weight:650; color:var(--text); cursor:pointer; overflow-wrap:anywhere; }
+.text-button:hover { color:var(--accent); }
+.segmented button[aria-pressed=true] { background:var(--surface); box-shadow:var(--shadow-sm); color:var(--accent-strong); }
+.board-move.field { margin: 10px 0 0; cursor: default; }
+.board-move select { padding-block: 5px; font-size: 13px; }
+.week-controls { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:10px; }
+.planner-help { margin-bottom:18px; }
+.planner-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; align-items:start; }
+.planner-day { padding:18px; min-width:0; }
+.planner-day>header { display:flex; justify-content:space-between; align-items:center; margin-bottom:5px; }
+.planner-day h3 { font-size:18px; margin-top:4px; }
+.planner-today { border-color:var(--accent); box-shadow:0 0 0 1px var(--accent); }
+.planner-events { margin-top:14px; display:flex; flex-direction:column; gap:10px; }
+.planner-event { display:flex; flex-direction:column; gap:4px; position:relative; padding:11px; background:var(--surface-2); border-radius:9px; border-left:3px solid var(--border-strong); overflow-wrap:anywhere; }
+.study-event { background:var(--accent-soft); border-color:var(--accent); padding-right:34px; }
+.study-event>.icon-btn { position:absolute; right:3px; top:5px; }
+.planner-deadlines { border-top:1px solid var(--border); margin-top:16px; padding-top:12px; display:flex; flex-direction:column; gap:9px; }
+.planner-deadlines>.text-button { display:flex; gap:6px; font-size:12px; }
+.focus-history { padding:0; margin:0; list-style:none; }
+.focus-history li { display:flex; justify-content:space-between; gap:12px; padding:12px 0; border-top:1px solid var(--border); align-items:center; }
+.focus-history small { display:block; margin-top:4px; }
+.focus-history b { font-size:13px; overflow-wrap:anywhere; }
+.focus-history .pill { white-space:nowrap; }
+.topbar-actions { flex-wrap:wrap; }
+@media(max-width:1100px) { .planner-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media(max-width:760px) { .planner-grid { grid-template-columns:1fr; } .study-banner { align-items:flex-start; flex-direction:column; } }
+@media(max-width:400px) { .week-controls>b { font-size:13px; } }
+
+/* Keep inspector tables from widening the mobile settings page. */
+.settings-grid > .card { min-width: 0; }
+.table-scroll { max-width: 100%; overflow-x: auto; }
+.settings-grid .check { max-width: 100%; }
+.settings-grid .card-title { flex-wrap: wrap; }

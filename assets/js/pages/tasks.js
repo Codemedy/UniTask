@@ -129,8 +129,8 @@
     return DB.all('tasks', {
       where: (t) => {
         if (view === 'open' && t.status === 'done') return false;
-        if (view === 'today' && !(t.status !== 'done' && t.dueDate && U.daysUntil(t.dueDate) <= 0)) return false;
-        if (view === 'week' && !(t.status !== 'done' && t.dueDate && U.daysUntil(t.dueDate) <= 7)) return false;
+        if (view === 'today' && !(t.status !== 'done' && t.dueDate && U.daysUntil(t.dueDate) === 0)) return false;
+        if (view === 'week' && !(t.status !== 'done' && t.dueDate && U.daysUntil(t.dueDate) >= 0 && U.daysUntil(t.dueDate) <= 7)) return false;
         if (view === 'overdue' && bucketOf(t) !== 'overdue') return false;
         if (view === 'done' && t.status !== 'done') return false;
         if (state.course === '_none' ? t.courseId : (state.course && t.courseId !== state.course)) return false;
@@ -238,8 +238,8 @@
         const all = DB.all('tasks');
         return {
           open: all.filter((t) => t.status !== 'done').length,
-          today: all.filter((t) => t.status !== 'done' && t.dueDate && U.daysUntil(t.dueDate) <= 0).length,
-          week: all.filter((t) => t.status !== 'done' && t.dueDate && U.daysUntil(t.dueDate) <= 7).length,
+          today: all.filter((t) => t.status !== 'done' && t.dueDate && U.daysUntil(t.dueDate) === 0).length,
+          week: all.filter((t) => t.status !== 'done' && t.dueDate && U.daysUntil(t.dueDate) >= 0 && U.daysUntil(t.dueDate) <= 7).length,
           overdue: all.filter((t) => bucketOf(t) === 'overdue').length,
           done: all.filter((t) => t.status === 'done').length,
           all: all.length
@@ -300,7 +300,7 @@
 
     update() {
       const n = els.counts();
-      const tabs = [['open', 'Open', n.open], ['today', 'Due today', n.today], ['week', 'This week', n.week], ['overdue', 'Overdue', n.overdue], ['done', 'Completed', n.done], ['all', 'All', n.all]];
+      const tabs = [['open', 'Open', n.open], ['today', 'Due today', n.today], ['week', 'Next 7 days', n.week], ['overdue', 'Overdue', n.overdue], ['done', 'Completed', n.done], ['all', 'All', n.all]];
       els.tabs.innerHTML = tabs.map(([v, l, c]) =>
         `<button type="button" role="tab" data-view="${v}" aria-selected="${state.view === v}" class="tab ${state.view === v ? 'active' : ''} ${v === 'overdue' && c ? 'tab-alert' : ''}">${l}<span class="count">${c}</span></button>`).join('');
       els.course.innerHTML = [['', 'All courses']].concat(UI.F.courseOptions(false), [['_none', 'No course']])

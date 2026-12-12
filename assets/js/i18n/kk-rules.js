@@ -28,6 +28,7 @@
       tasks: 'тапсырмалар', subtasks: 'ішкі тапсырмалар', courses: 'курстар', classes: 'сабақтар', notes: 'жазбалар', grades: 'бағалар', focusSessions: 'фокус сессиялары'
     },
     counted: {
+      'study block|study blocks': ['оқу блогы'],
       'task|tasks': ['тапсырма'],
       'open task|open tasks': ['ашық тапсырма'],
       'completed task|completed tasks': ['орындалған тапсырма'],
@@ -55,6 +56,12 @@
       jul: 'шіл', aug: 'там', sep: 'қыр', oct: 'қаз', nov: 'қар', dec: 'жел'
     },
     patterns: [
+      [/^([\d.]+) h planned$/, 'Жоспар: $1 сағ'],
+      [/^Free slot: (.+)\. Review and save to reserve it\.$/, 'Бос уақыт: $1. Тексеріп, блокты сақтаңыз.'],
+      [/^Add study block on (.+)$/, 'Оқу блогын қосу: $1'],
+      [/^Status of (.+)$/, 'Күйі: $1'],
+      [/^Overlaps with study block on (.+)$/, 'Оқу блогымен қабаттасады: $1'],
+
       // labels that carry a user's title
       [/^(.+)\. Enter to edit, Shift and arrow keys to move$/, '$1. Enter — өңдеу, Shift және бағыттауыштар — жылжыту'],
       [/^Complete (.+)$/, 'Орындау: $1'],

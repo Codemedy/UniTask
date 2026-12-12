@@ -37,7 +37,7 @@
    * @param {{tasks, classes, courses}} data  rows from the DB
    * @param {Date} now                         DTSTAMP and the week the classes start in
    */
-  function build({ tasks, classes, courses }, now = new Date()) {
+  function build({ tasks, classes, courses, studyBlocks = [] }, now = new Date()) {
     const course = new Map(courses.map((c) => [c.id, c]));
     const dtstamp = stamp(now);
     const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//UniTask//Student Planner//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'X-WR-CALNAME:UniTask'];
@@ -68,6 +68,11 @@
       lines.push('END:VEVENT');
     });
 
+    for (const b of studyBlocks) {
+      lines.push('BEGIN:VEVENT', 'UID:' + b.id + '@unitask', 'DTSTAMP:' + dtstamp,
+        'DTSTART:' + dateTime(b.date, b.startTime), 'DTEND:' + dateTime(b.date, b.endTime),
+        'SUMMARY:' + text('Study: ' + b.title), 'END:VEVENT');
+    }
     lines.push('END:VCALENDAR');
     return lines.map(fold).join('\r\n') + '\r\n';
   }

@@ -87,7 +87,7 @@
   function activityCard() {
     const items = DB.all('activity', { sort: (a, b) => b.createdAt.localeCompare(a.createdAt) }).slice(0, 6);
     const verb = { created: 'Added', updated: 'Edited', completed: 'Completed', reopened: 'Reopened', deleted: 'Deleted' };
-    const kind = { tasks: 'task', notes: 'note', classes: 'class', courses: 'course', subtasks: 'subtask' };
+    const kind = { tasks: 'task', notes: 'note', classes: 'class', courses: 'course', subtasks: 'subtask', studyBlocks: 'study block', focusSessions: 'focus session' };
     return `
       <div class="card">
         <h2 class="card-title">${UI.icon('activity')}Recent activity</h2>
@@ -138,6 +138,10 @@
           </div>
         </section>
 
+        <section class="study-banner">
+          <div><span class="eyebrow">YOUR STUDY WORKSPACE</span><h3>Make time for your next deadline.</h3><p class="muted small">Plan a study block, then focus on one task at a time.</p></div>
+          <div class="btn-row"><a class="btn btn-primary" href="#/planner">Plan my week</a><a class="btn btn-ghost" href="#/focus">Start focusing</a></div>
+        </section>
         <section class="stats">
           <a class="stat" href="#/tasks"><span class="stat-label">${UI.icon('tasks')}Open tasks</span><b class="stat-value">${open.length}</b><span class="muted small">${U.plural(open.filter((t) => t.priority === 'high').length, 'high-priority task')}</span></a>
           <a class="stat" href="#/tasks"><span class="stat-label">${UI.icon('clock')}Due in ${horizon} days</span><b class="stat-value">${week.length}</b><span class="muted small">${U.plural(week.filter((t) => U.daysUntil(t.dueDate) <= 1).length, 'task')} due by tomorrow</span></a>

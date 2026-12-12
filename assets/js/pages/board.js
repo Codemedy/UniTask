@@ -17,7 +17,7 @@
     const subs = subsByTask.get(t.id) || [];
     const subDone = subs.filter((s) => s.done).length;
     return `
-      <li class="kcard ${t.id === justMoved ? 'kcard-in' : ''}" data-id="${t.id}" tabindex="0" role="button"
+      <li class="kcard ${t.id === justMoved ? 'kcard-in' : ''}" data-id="${t.id}" tabindex="0" role="group"
           aria-label="${esc(t.title)}. Enter to edit, Shift and arrow keys to move" style="--course:${c ? esc(c.color) : 'var(--border-strong)'}">
         <div class="kcard-top">${UI.priorityBadge(t.priority)}${UI.dueBadge(t)}</div>
         <p class="kcard-title">${esc(t.title)}</p>
@@ -26,6 +26,9 @@
           ${UI.courseChip(c)}
           ${subs.length ? `<span class="kcard-subs" title="Subtasks"><span class="subprog"><i style="width:${U.pct(subDone, subs.length)}%"></i></span>${subDone}/${subs.length}</span>` : ''}
         </div>
+        <label class="field board-move"><span class="tiny">Move to</span>
+          <select data-status-task="${esc(t.id)}" aria-label="Status of ${esc(t.title)}">${COLUMNS.map(([v,l]) => `<option value="${v}" ${v===t.status?'selected':''}>${l}</option>`).join('')}</select>
+        </label>
       </li>`;
   }
 
@@ -95,7 +98,14 @@
       if (col) move(d.card.dataset.id, col.dataset.status);
     }
 
+    el.addEventListener('change', (e) => {
+      if (!e.target.matches('[data-status-task]')) return;
+      const id = e.target.dataset.statusTask;
+      move(id, e.target.value);
+      el.querySelector('[data-status-task="' + CSS.escape(id) + '"]')?.focus();
+    });
     el.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('.board-move')) return;
       const c = e.target.closest('.kcard');
       if (!c || e.button > 0 || drag) return;
       drag = { card: c, x: e.clientX, y: e.clientY, touch: e.pointerType === 'touch', active: false };
@@ -121,11 +131,13 @@
 
     el.addEventListener('click', (e) => {
       if (e.target.closest('[data-new]')) return UT.openTaskEditor(null);
+      if (e.target.closest('.board-move')) return;
       const c = e.target.closest('.kcard');
       if (c && Date.now() - droppedAt > 300) UT.openTaskEditor(DB.get('tasks', c.dataset.id));
     });
 
     el.addEventListener('keydown', (e) => {
+      if (e.target.closest('.board-move')) return;
       const c = e.target.closest('.kcard');
       if (!c) return;
       if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); UT.openTaskEditor(DB.get('tasks', c.dataset.id)); return; }

@@ -109,7 +109,27 @@ CREATE TABLE IF NOT EXISTS grades (
     FOREIGN KEY (user_id, course_id) REFERENCES courses(user_id, id) ON DELETE CASCADE
 ) STRICT;
 
+CREATE TABLE IF NOT EXISTS study_blocks (
+    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    id TEXT NOT NULL CHECK (length(id) <= 32),
+    task_id TEXT,
+    title TEXT NOT NULL CHECK (length(title) BETWEEN 1 AND 120),
+    date TEXT NOT NULL CHECK (date(date, '+0 days') IS NOT NULL AND date(date, '+0 days') = date),
+    start_time TEXT NOT NULL CHECK (start_time GLOB '[0-2][0-9]:[0-5][0-9]' AND start_time < '24:00'),
+    end_time TEXT NOT NULL CHECK (end_time GLOB '[0-2][0-9]:[0-5][0-9]' AND end_time < '24:00' AND end_time > start_time),
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL,
+    PRIMARY KEY (user_id, id),
+    FOREIGN KEY (user_id, task_id) REFERENCES tasks(user_id, id)
+) STRICT;
+CREATE INDEX IF NOT EXISTS idx_study_date ON study_blocks(user_id, date, start_time);
+CREATE TRIGGER IF NOT EXISTS tasks_set_null_study BEFORE DELETE ON tasks BEGIN
+    UPDATE study_blocks SET task_id = NULL WHERE user_id = OLD.user_id AND task_id = OLD.id;
+END;
+
 CREATE TABLE IF NOT EXISTS focus_sessions (
+    title TEXT CHECK (length(title) <= 120),
+    ended_at TEXT,
     user_id    TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     id         TEXT NOT NULL CHECK (length(id) <= 32),
     task_id    TEXT,
@@ -127,7 +147,7 @@ CREATE TABLE IF NOT EXISTS focus_sessions (
 CREATE TABLE IF NOT EXISTS activity (
     user_id    TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     id         TEXT NOT NULL CHECK (length(id) <= 32),
-    entity     TEXT NOT NULL CHECK (entity IN ('courses', 'tasks', 'subtasks', 'classes', 'notes')),
+    entity     TEXT NOT NULL CHECK (entity IN ('courses', 'tasks', 'subtasks', 'classes', 'notes', 'studyBlocks', 'focusSessions')),
     entity_id  TEXT NOT NULL CHECK (length(entity_id) <= 32),
     action     TEXT NOT NULL CHECK (action IN ('created', 'updated', 'completed', 'reopened', 'deleted')),
     label      TEXT CHECK (length(label) <= 140),

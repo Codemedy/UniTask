@@ -6,7 +6,7 @@
  *   - shows deadline reminders on phones and opens the app when one is tapped
  * The API of the UniTask server (/api/) is never cached.
  */
-const CACHE = 'unitask-v1';
+const CACHE = 'unitask-v2';
 
 async function precache() {
   const cache = await caches.open(CACHE);
@@ -20,7 +20,9 @@ self.addEventListener('install', (e) => {
   self.skipWaiting();
   e.waitUntil(precache());
 });
-self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
+self.addEventListener('activate', (e) => e.waitUntil(Promise.all([
+  caches.delete('unitask-v1'), self.clients.claim()
+])));
 
 self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);

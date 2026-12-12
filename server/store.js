@@ -23,7 +23,24 @@ function open(file) {
   if (file !== ':memory:') fs.mkdirSync(path.dirname(file), { recursive: true });
   const db = new DatabaseSync(file);
   db.exec('PRAGMA foreign_keys = ON; PRAGMA journal_mode = WAL;');
-  db.exec(fs.readFileSync(path.join(__dirname, 'schema.sql'), 'utf8'));
+  const ddl = fs.readFileSync(path.join(__dirname, 'schema.sql'), 'utf8');
+  // Older databases have a narrower CHECK on activity.entity and no focus snapshots.
+  db.exec('BEGIN IMMEDIATE');
+  try {
+    const oldLog = db.prepare("SELECT sql FROM sqlite_master WHERE type='table' AND name='activity'").get();
+    const rebuild = oldLog && !oldLog.sql.includes("'studyBlocks'");
+    if (rebuild) db.exec('ALTER TABLE activity RENAME TO activity_v1; DROP INDEX IF EXISTS idx_activity_time;');
+    db.exec(ddl);
+    if (rebuild) db.exec('INSERT INTO activity SELECT * FROM activity_v1; DROP TABLE activity_v1;');
+    const cols = db.prepare('PRAGMA table_info(focus_sessions)').all().map(c => c.name);
+    if (!cols.includes('title')) db.exec('ALTER TABLE focus_sessions ADD COLUMN title TEXT CHECK (length(title) <= 120)');
+    if (!cols.includes('ended_at')) db.exec('ALTER TABLE focus_sessions ADD COLUMN ended_at TEXT');
+    db.exec('COMMIT');
+  } catch (err) {
+    db.exec('ROLLBACK');
+    db.close();
+    throw err;
+  }
   db.prepare('DELETE FROM sessions WHERE expires_at < ?').run(Date.now());
 
   /* prepared statements per table, built from SCHEMA */

@@ -29,6 +29,7 @@
       wide: true,
       submitLabel: isNew ? 'Create note' : 'Save changes',
       body: `
+        ${isNew ? UI.F.select('template', 'Start from a template', [['', 'Blank note'], ['lecture', 'Lecture notes'], ['exam', 'Exam revision'], ['meeting', 'Project meeting']], '', 'data-ignore') : ''}
         ${UI.F.text('title', 'Title', n.title, 'placeholder="e.g. SQL JOIN types" maxlength="120"')}
         <div class="grid-2">
           ${UI.F.select('courseId', 'Course', UI.F.courseOptions(), n.courseId)}
@@ -42,6 +43,29 @@
         ${!isNew ? `<p class="muted tiny">Created ${esc(U.formatDateTime(n.createdAt))} · Updated ${esc(U.timeAgo(n.updatedAt))}</p>` : ''}`,
       footerExtra: isNew ? '' : `<button type="button" class="btn btn-ghost btn-danger-text" id="note-del">${UI.icon('trash')}Delete</button>`,
       onOpen(dialog) {
+        const template = dialog.querySelector('[name=template]');
+        if (template) template.addEventListener('change', () => {
+          const content = dialog.querySelector('[name=content]');
+          const examples = {
+            lecture: 'Topic:\n\nKey ideas:\n- \n\nExamples:\n\nQuestions to ask:\n\nSummary:',
+            exam: 'Exam topic:\n\nKey formulas / definitions:\n\nPractice questions:\n\nCommon mistakes:\n\nRevision checklist:\n- ',
+            meeting: 'Meeting goal:\n\nDecisions:\n\nAction items:\n- Owner / task / deadline:\n\nOpen questions:'
+          };
+          if (content.value.trim()) { UI.toast('Clear the note content before applying a template', 'error'); template.value = ''; return; }
+          const localized = {
+            ru: {
+              lecture: 'Тема:\n\nГлавные идеи:\n- \n\nПримеры:\n\nВопросы:\n\nВывод:',
+              exam: 'Тема экзамена:\n\nФормулы и определения:\n\nЗадачи:\n\nЧастые ошибки:\n\nПовторить:\n- ',
+              meeting: 'Цель встречи:\n\nРешения:\n\nПлан действий:\n- Кто / задача / срок:\n\nОткрытые вопросы:'
+            },
+            kk: {
+              lecture: 'Тақырып:\n\nНегізгі ойлар:\n- \n\nМысалдар:\n\nСұрақтар:\n\nҚорытынды:',
+              exam: 'Емтихан тақырыбы:\n\nФормулалар мен анықтамалар:\n\nЕсептер:\n\nЖиі кездесетін қателер:\n\nҚайталау:\n- ',
+              meeting: 'Кездесу мақсаты:\n\nШешімдер:\n\nІс жоспары:\n- Орындаушы / тапсырма / мерзім:\n\nАшық сұрақтар:'
+            }
+          };
+          content.value = (localized[UT.I18n.lang] || examples)[template.value] || '';
+        });
         const del = dialog.querySelector('#note-del');
         if (del) del.addEventListener('click', () => { UI.closeModal(); UT.actions.remove('notes', n.id, n.title); });
         // when a task is chosen, adopt its course if none chosen yet

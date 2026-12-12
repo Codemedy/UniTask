@@ -17,7 +17,7 @@
   const ts = { type: 'datetime' };
 
   UT.SCHEMA = {
-    version: 1,
+    version: 3,
     storagePrefix: 'unitask.v1.',
 
     tables: {
@@ -130,6 +130,17 @@
         }
       },
 
+      studyBlocks: {
+        label: 'Study blocks', idPrefix: 'blk',
+        fields: {
+          id: { type: 'id' }, title: { type: 'string', required: true, max: 120 },
+          taskId: { type: 'ref', ref: 'tasks', onDelete: 'SET NULL' },
+          date: { type: 'date', required: true }, startTime: { type: 'time', required: true },
+          endTime: { type: 'time', required: true }, createdAt: ts, updatedAt: ts
+        },
+        check(row) { return row.endTime <= row.startTime ? { endTime: 'End time must be after start time' } : null; }
+      },
+
       /* Finished focus (Pomodoro) sessions — feed the study-time statistics */
       focusSessions: {
         label: 'Focus sessions',
@@ -141,6 +152,8 @@
           courseId:  { type: 'ref', ref: 'courses', onDelete: 'SET NULL' },
           minutes:   { type: 'int', required: true, min: 1, max: 600 },
           startedAt: { type: 'datetime', required: true },
+          title:     { type: 'string', max: 120 },
+          endedAt:   { type: 'datetime' },
           createdAt: ts,
           updatedAt: ts
         }
@@ -155,7 +168,7 @@
         maxRows: 200,
         fields: {
           id:       { type: 'id' },
-          entity:   { type: 'enum', values: ['courses', 'tasks', 'subtasks', 'classes', 'notes'], required: true },
+          entity:   { type: 'enum', values: ['courses', 'tasks', 'subtasks', 'classes', 'notes', 'studyBlocks', 'focusSessions'], required: true },
           entityId: { type: 'string', required: true },
           action:   { type: 'enum', values: ['created', 'updated', 'completed', 'reopened', 'deleted'], required: true },
           label:    { type: 'string', max: 140 },
