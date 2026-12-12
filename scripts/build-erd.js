@@ -300,7 +300,7 @@ td { border-bottom: 1px solid var(--line); padding: 4px 6px; vertical-align: top
 .erd .pill { fill: #fff; stroke-width: 1.2; } .erd .rel.cascade .pill { stroke: var(--cascade); } .erd .rel.setnull .pill { stroke: var(--setnull); }
 .erd .pilltext { font: 700 8.5px Inter, sans-serif; letter-spacing: .03em; } .erd .rel.cascade .pilltext { fill: var(--cascade); } .erd .rel.setnull .pilltext { fill: var(--setnull); }
 .erd .note { font: italic 10px Inter, sans-serif; fill: #6b7485; }
-.erd.small { max-width: 165mm; margin: 6px auto 10px; }
+.erd.small { max-width: 145mm; margin: 4px auto 8px; }
 .erd.main { height: 164mm; width: auto; margin: 0 auto; }
 .entity { break-inside: avoid; margin-bottom: 14px; }
 .entity p { color: var(--muted); margin-bottom: 5px; }
@@ -419,6 +419,7 @@ ${Object.entries(S.tables).map(([t, def]) => {
   </div>
   ${counts ? `<h2 style="margin-top:16px">Demo database</h2>
   <p><code>database/unitask-demo.db</code> is created by <code>npm run db:demo</code> (<code>npm run db:seed</code> fills <code>data/unitask.db</code> for the running server). Demo account: <b>demo@unitask.app</b> / <b>demo1234</b>. It can be opened in DB Browser for SQLite or DBeaver.</p>
+  <p>With Docker no extra step is needed: <code>docker compose up</code> builds the image, starts the server, creates <code>/app/data/unitask.db</code> in the <code>unitask-data</code> volume and seeds the demo account on the first start.</p>
   <table><thead><tr>${Object.keys(counts).map((t) => `<th>${t}</th>`).join('')}</tr></thead><tbody><tr>${Object.values(counts).map((n) => `<td><b>${n}</b></td>`).join('')}</tr></tbody></table>` : ''}
   <p class="foot">Sources: <code>assets/js/schema.js</code> (model), <code>assets/js/db.js</code> (browser engine), <code>server/schema.sql</code> + <code>server/store.js</code> (SQLite), <code>docs/schema.sql</code> (PostgreSQL version). Regenerate this document with <code>npm run docs:erd</code>.</p>
 </section>
