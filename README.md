@@ -21,6 +21,9 @@
   Открыть <http://localhost:8080>. Сервер печатает и адрес для телефонов в той же Wi-Fi сети (`http://192.168.…:8080`).
   Регистрация по email и паролю, данные каждого пользователя хранятся в SQLite (`data/unitask.db`) и синхронизируются
   между устройствами. Можно продолжить и без аккаунта: тогда данные остаются только в браузере.
+
+  Чтобы сразу получить базу с демо-семестром, перед `npm start` выполните `npm run db:seed` и войдите как
+  **demo@unitask.app / demo1234**. Готовый файл базы для DB Browser for SQLite: `database/unitask-demo.db`.
 * **Без сервера** (GitHub Pages, `python3 -m http.server 8080`): регистрация и вход тоже есть, но аккаунты
   хранятся в этом браузере: пароль в виде хеша PBKDF2, данные каждого аккаунта отдельно (LocalStorage).
   С другого устройства в такой аккаунт не зайти — для этого нужен вариант с сервером.
@@ -57,6 +60,7 @@
 
 * [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md): технологии, структура, слои, соответствие ТЗ, тесты
 * [`docs/DATABASE.md`](docs/DATABASE.md): ER-диаграмма, таблицы, связи, ON DELETE, как модули общаются с БД
+* [`docs/UniTask-ERD.pdf`](docs/UniTask-ERD.pdf): ER-диаграмма базы данных в PDF (сущности, атрибуты, связи, правила удаления)
 * [`docs/schema.sql`](docs/schema.sql): та же схема на SQL (PostgreSQL) + примеры запросов
 * [`docs/PRESENTATION.md`](docs/PRESENTATION.md): план слайдов по участникам, сценарий демо, ответы на вопросы
 * [`docs/screenshots/`](docs/screenshots): скриншоты для слайдов
@@ -102,6 +106,8 @@ assets/js/pages/*.js     страницы: dashboard, tasks, board, focus, sched
 server/index.js          HTTP-сервер: раздача приложения, API аккаунтов и синхронизации
 server/store.js          доступ к SQLite (node:sqlite)
 server/schema.sql        схема серверной БД: пользователи, сессии, таблицы с user_id
+scripts/db-seed.js       создаёт SQLite-базу с демо-аккаунтом (npm run db:seed / db:demo)
+database/unitask-demo.db готовая SQLite-база с демо-данными
 sw.js                    service worker: офлайн-кэш и системные уведомления
 manifest.webmanifest     описание PWA: название, иконки, ярлыки
 tests/                   модульные тесты

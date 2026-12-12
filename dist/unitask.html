@@ -3549,6 +3549,13 @@ body.is-dragging, body.is-dragging * { cursor: grabbing !important; }
       }
     }
 
+    /* 6b. Planned study blocks for the next days (evenings, after classes) */
+    const open = DB.all('tasks', { where: (x) => x.status !== 'done' && x.dueDate, sort: (a, b) => a.dueDate.localeCompare(b.dueDate) });
+    [[0, '19:00', '20:30', 0], [1, '18:30', '20:00', 1], [2, '19:00', '20:00', 2], [4, '17:30', '19:00', null]].forEach(([day, startTime, endTime, i]) => {
+      const t = i === null ? null : open[i];
+      DB.insert('studyBlocks', { title: t ? `Work on: ${t.title}` : 'Weekly review', taskId: t ? t.id : null, date: d(day), startTime, endTime });
+    });
+
     /* 7. A bit of history for the "Recent activity" feed */
     DB.all('tasks', { where: (x) => x.status === 'done' }).forEach((x) => {
       DB.insert('activity', { entity: 'tasks', entityId: x.id, action: 'completed', label: x.title, createdAt: x.completedAt });

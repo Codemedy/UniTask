@@ -1,6 +1,13 @@
-> Документ описывает исходную архитектуру. Для текущей версии см. README.md, assets/js/schema.js и server/schema.sql. Для гостя используется LocalStorage; серверные аккаунты синхронизируют данные с SQLite.
-
 # UniTask: база данных
+
+У UniTask два уровня хранения с **одной и той же схемой** (`assets/js/schema.js`):
+
+1. **LocalStorage в браузере.** Гость работает без регистрации, всё хранится локально (раздел 1–5).
+2. **SQLite на сервере** (`server/schema.sql`, `data/unitask.db`). После регистрации данные синхронизируются
+   с сервером, и к ним добавляются таблицы `users` и `sessions` (раздел 6).
+
+Готовая база с демо‑аккаунтом: `npm run db:seed` (подробнее в разделе 6). PDF с ER‑диаграммой:
+[`UniTask-ERD.pdf`](UniTask-ERD.pdf).
 
 По ТЗ (раздел 4, *Initial project scope*) данные хранятся **в браузере, в LocalStorage**, без сервера.
 Сам LocalStorage умеет только одно: хранить пары «ключ → строка». Поверх него мы написали небольшой
@@ -22,6 +29,7 @@ erDiagram
     COURSES ||--o{ GRADES   : "has (CASCADE)"
     COURSES |o--o{ FOCUS_SESSIONS : "counted for (SET NULL)"
     TASKS   |o--o{ FOCUS_SESSIONS : "worked on (SET NULL)"
+    TASKS   |o--o{ STUDY_BLOCKS : "planned in (SET NULL)"
     TASKS   ||..o{ ACTIVITY : "logged as (no FK)"
     NOTES   ||..o{ ACTIVITY : "logged as (no FK)"
 
@@ -89,10 +97,20 @@ erDiagram
         string courseId FK "→ courses.id, NULL"
         int minutes "1..600"
         datetime startedAt "NOT NULL"
+        string title "≤120"
+        datetime endedAt
+    }
+    STUDY_BLOCKS {
+        string id PK "blk_…"
+        string taskId FK "→ tasks.id, NULL"
+        string title "NOT NULL, ≤120"
+        date date "NOT NULL"
+        time startTime "NOT NULL"
+        time endTime "NOT NULL, > startTime"
     }
     ACTIVITY {
         string id PK "act_…"
-        enum entity "tasks|notes|classes|courses"
+        enum entity "courses|tasks|subtasks|classes|notes|studyBlocks|focusSessions"
         string entityId "polymorphic ref"
         enum action "created|updated|completed|reopened|deleted"
         string label
@@ -124,6 +142,7 @@ erDiagram
 | `classes` | `unitask.v1.classes` | Пары в недельном расписании | N → 1 `courses` (обязательно) |
 | `notes` | `unitask.v1.notes` | Конспекты | N → 1 `courses`, N → 1 `tasks` (обе необязательны) |
 | `grades` | `unitask.v1.grades` | Оценки: балл и вес в итоговой оценке курса (страница Grades, GPA) | N → 1 `courses` (обязательно) |
+| `studyBlocks` | `unitask.v1.studyBlocks` | Блоки учебного плана на конкретную дату (страница Planner, календарь, .ics) | N → 1 `tasks` (необязательно) |
 | `focusSessions` | `unitask.v1.focusSessions` | Завершённые сессии таймера фокуса (статистика, тепловая карта) | N → 1 `tasks`, N → 1 `courses` (обе необязательны) |
 | `activity` | `unitask.v1.activity` | Журнал действий (лента «Recent activity») | Логическая ссылка `entity + entityId`, без FK |
 | `settings` | `unitask.v1.settings` | Настройки, одна запись (singleton) | — |
@@ -147,7 +166,7 @@ erDiagram
 | Удаляем… | Что происходит со связанными строками |
 |---|---|
 | курс | `classes` и `grades` этого курса **удаляются** (CASCADE); `tasks`, `notes` и `focusSessions` **остаются**, но `courseId = null` (SET NULL) |
-| задачу | её `subtasks` **удаляются** (CASCADE); у `notes` и `focusSessions` обнуляется `taskId` (SET NULL) |
+| задачу | её `subtasks` **удаляются** (CASCADE); у `notes`, `focusSessions` и `studyBlocks` обнуляется `taskId` (SET NULL) |
 | подзадачу, пару или заметку | ничего, зависимых строк нет |
 
 Перед удалением приложение вызывает `DB.previewDelete()` и показывает пользователю, что именно произойдёт
@@ -276,16 +295,68 @@ unitask.v1.activity   [{"id":"act_…","entity":"tasks","entityId":"tsk_…","ac
 
 ---
 
-## 6. Почему не настоящая СУБД
+## 6. Серверная база данных (SQLite)
 
-По ТЗ первая версия должна быть чисто фронтенд-прототипом без регистрации и облака. Слой `db.js` сделан так,
-чтобы его можно было заменить: страницы не знают, что под ними LocalStorage. Для версии 2 достаточно переписать
-`db.js` на `fetch()` к REST API (Node.js + PostgreSQL по `schema.sql`), и интерфейс останется прежним.
+Сервер (`npm start`, файл `server/index.js`) хранит данные зарегистрированных пользователей в SQLite
+(`data/unitask.db`, встроенный в Node.js модуль `node:sqlite`, без npm‑зависимостей). DDL лежит в
+`server/schema.sql`. Колонки и типы `server/store.js` берёт из той же `assets/js/schema.js`, поэтому клиент и
+сервер не могут разойтись.
 
-| | LocalStorage (сейчас) | PostgreSQL (план) |
+```mermaid
+erDiagram
+    USERS ||--o{ SESSIONS : "signs in (CASCADE)"
+    USERS ||--|| SETTINGS : "has (CASCADE)"
+    USERS ||--o{ COURSES  : "owns (CASCADE)"
+    USERS ||--o{ TASKS    : "owns (CASCADE)"
+    USERS ||--o{ NOTES    : "owns (CASCADE)"
+    USERS ||--o{ ACTIVITY : "owns (CASCADE)"
+    USERS {
+        text id PK "usr_…"
+        text email UK "NOT NULL, NOCASE"
+        text password_hash "scrypt$salt$hash"
+        text created_at
+    }
+    SESSIONS {
+        text token_hash PK "sha256(token)"
+        text user_id FK "→ users.id"
+        int expires_at "unix ms, 30 days"
+    }
+    SETTINGS {
+        text user_id PK, FK "→ users.id"
+        text data "JSON object"
+    }
+```
+
+Отличия от LocalStorage‑версии:
+
+* **Каждая строка принадлежит пользователю.** Во всех таблицах есть `user_id`, а первичный ключ составной:
+  `(user_id, id)`. Внешние ключи тоже составные, например `FOREIGN KEY (user_id, course_id) REFERENCES courses(user_id, id)`,
+  поэтому задача одного студента физически не может ссылаться на курс другого.
+* **Удаление пользователя** каскадно удаляет все его данные (`REFERENCES users(id) ON DELETE CASCADE`).
+* **ON DELETE SET NULL сделан триггерами** (`courses_set_null`, `tasks_set_null`, `*_focus`, `tasks_set_null_study`):
+  обычный `SET NULL` обнулил бы и `user_id` внутри составного ключа.
+* **STRICT‑таблицы и CHECK‑ограничения** повторяют правила из `schema.js`: длины строк, форматы дат и времени,
+  перечисления, `end_time > start_time`.
+* **Синхронизация атомарна.** Клиент отправляет пакет операций (`POST /api/sync`), сервер применяет его в одной
+  транзакции: если нарушено хотя бы одно ограничение, откатывается весь пакет (ответ 400).
+
+### Готовая база с демо‑данными
+
+```bash
+npm run db:seed      # создаёт/обновляет data/unitask.db, затем npm start
+npm run db:demo      # свежая копия database/unitask-demo.db (уже лежит в репозитории)
+```
+
+Демо‑аккаунт: **demo@unitask.app / demo1234**. В нём тот же демо‑семестр, что видит гость: 5 курсов, 22 задачи,
+13 подзадач, 11 пар, 6 заметок, 13 оценок, 4 учебных блока, 102 сессии фокуса. Файл `database/unitask-demo.db` можно
+открыть в DB Browser for SQLite или DBeaver и показать таблицы на защите. Тест `tests/db-seed.test.js` проверяет,
+что все таблицы заполнены, `PRAGMA foreign_key_check` чист, а удаление курса срабатывает каскадом.
+
+| | LocalStorage (гость) | SQLite (аккаунт) |
 |---|---|---|
-| Где данные | в браузере пользователя | на сервере |
+| Где данные | в браузере пользователя | на сервере, `data/unitask.db` |
 | Синхронизация между устройствами | нет | да |
-| Нужна регистрация | нет | да (таблица `users`, `user_id` во всех таблицах) |
-| Работа офлайн | да | только с кэшем |
-| Целостность | наш слой `db.js` | средствами СУБД (FK, CHECK) |
+| Нужна регистрация | нет | да (`users`, `sessions`, `user_id` во всех таблицах) |
+| Работа офлайн | да | да, изменения уходят на сервер после подключения |
+| Целостность | наш слой `db.js` | средствами СУБД (FK, CHECK, триггеры, транзакции) |
+| Переход на PostgreSQL | — | DDL в `docs/schema.sql` |

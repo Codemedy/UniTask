@@ -1,0 +1,385 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>UniTask — Database ERD</title>
+<style>
+@page { size: A4; margin: 16mm 15mm 16mm 15mm; }
+@page wide { size: A4 landscape; margin: 11mm 12mm; }
+:root { --ink:#1b2333; --muted:#5d6779; --line:#d9dee7; --soft:#f4f6fa; --accent:#2a63d6; --cascade:#d4552b; --setnull:#2a78d6; }
+* { box-sizing: border-box; }
+body { font-family: Inter, system-ui, sans-serif; color: var(--ink); font-size: 10pt; line-height: 1.45; margin: 0; background: #fff; }
+code { font-family: 'DejaVu Sans Mono', monospace; font-size: .86em; background: var(--soft); padding: 0 .3em; border-radius: 3px; }
+h1 { font-size: 25pt; line-height: 1.1; margin: 0 0 6px; letter-spacing: -.02em; }
+h2 { font-size: 15pt; margin: 0 0 8px; letter-spacing: -.01em; }
+h3 { font-size: 11.5pt; margin: 0 0 3px; }
+p { margin: 0 0 8px; }
+.eyebrow { color: var(--accent); font-weight: 600; letter-spacing: .08em; text-transform: uppercase; font-size: 8.5pt; }
+.lead { font-size: 11.5pt; color: var(--muted); max-width: 150mm; }
+.cover { border-bottom: 2px solid var(--ink); padding-bottom: 12px; margin-bottom: 16px; }
+.facts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 14px 0 16px; }
+.fact { background: var(--soft); border-radius: 8px; padding: 9px 11px; }
+.fact b { display: block; font-size: 17pt; line-height: 1.1; }
+.fact span { color: var(--muted); font-size: 8.5pt; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.card { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
+.card h3 { margin-bottom: 6px; }
+ul { margin: 0; padding-left: 16px; } li { margin-bottom: 3px; }
+table { border-collapse: collapse; width: 100%; font-size: 8.8pt; }
+th { text-align: left; font-weight: 600; color: var(--muted); border-bottom: 1.5px solid var(--ink); padding: 4px 6px; font-size: 8pt; text-transform: uppercase; letter-spacing: .04em; }
+td { border-bottom: 1px solid var(--line); padding: 4px 6px; vertical-align: top; }
+.tag { font-size: 7.5pt; font-weight: 700; padding: 1px 6px; border-radius: 8px; color: #fff; white-space: nowrap; }
+.tag.c { background: var(--cascade); } .tag.s { background: var(--setnull); }
+.legend { display: flex; gap: 18px; flex-wrap: wrap; font-size: 8.5pt; color: var(--muted); align-items: center; }
+.legend svg { vertical-align: middle; }
+.page { break-before: page; }
+.wide { page: wide; break-before: page; }
+.wide h2 { margin-bottom: 2px; }
+.erd { width: 100%; height: auto; display: block; }
+.erd .box { fill: #fff; stroke: #9aa5b8; stroke-width: 1.2; }
+.erd .head { fill: #1f2a44; }
+.erd .sys .box { stroke-dasharray: 5 3; } .erd .sys .head { fill: #6b7485; }
+.erd .stack .head { fill: #3c4a6b; }
+.erd .title { fill: #fff; font: 700 11.5px Inter, sans-serif; letter-spacing: .04em; }
+.erd .col { font: 11px 'DejaVu Sans Mono', monospace; fill: #4a5366; } .erd .col.req { fill: #1b2333; font-weight: 700; }
+.erd .type { font: italic 10px Inter, sans-serif; fill: #7a8496; }
+.erd .key { font: 700 8.5px Inter, sans-serif; } .erd .key.pk { fill: #b7791f; } .erd .key.fk { fill: #2a63d6; } .erd .key.uk { fill: #2f855a; }
+.erd .rel polyline, .erd .rel line { stroke-width: 1.6; }
+.erd .rel.cascade polyline, .erd .rel.cascade line { stroke: var(--cascade); }
+.erd .rel.setnull polyline, .erd .rel.setnull line { stroke: var(--setnull); }
+.erd .rel.setnull polyline { stroke-dasharray: 6 4; }
+.erd .ring { fill: #fff; stroke-width: 1.6; } .erd .rel.cascade .ring { stroke: var(--cascade); } .erd .rel.setnull .ring { stroke: var(--setnull); }
+.erd .pill { fill: #fff; stroke-width: 1.2; } .erd .rel.cascade .pill { stroke: var(--cascade); } .erd .rel.setnull .pill { stroke: var(--setnull); }
+.erd .pilltext { font: 700 8.5px Inter, sans-serif; letter-spacing: .03em; } .erd .rel.cascade .pilltext { fill: var(--cascade); } .erd .rel.setnull .pilltext { fill: var(--setnull); }
+.erd .note { font: italic 10px Inter, sans-serif; fill: #6b7485; }
+.erd.small { max-width: 165mm; margin: 6px auto 10px; }
+.erd.main { height: 164mm; width: auto; margin: 0 auto; }
+.entity { break-inside: avoid; margin-bottom: 14px; }
+.entity p { color: var(--muted); margin-bottom: 5px; }
+.entity .meta { font-weight: 400; color: var(--muted); font-size: 8.5pt; margin-left: 6px; }
+.dict td:first-child { width: 27%; } .dict td:nth-child(2) { width: 15%; white-space: nowrap; } .dict td:nth-child(3) { width: 31%; }
+.dict code.pk { color: #8a5a0b; font-weight: 700; } .dict code.fk { color: #1f4fb4; font-weight: 700; }
+.sql { color: var(--muted); font-size: 7.5pt; }
+.foot { color: var(--muted); font-size: 8pt; margin-top: 10px; }
+</style></head><body>
+
+<header class="cover">
+  <div class="eyebrow">UniTask · Student Productivity Platform</div>
+  <h1>Database Entity-Relationship Model</h1>
+  <p class="lead">Entities, attributes, keys, relationships and integrity rules of the UniTask database: the same schema runs in the browser (LocalStorage) and on the server (SQLite).</p>
+  <p class="foot">Team: Ruslan, Arsen, Amirkhan · Mentor: Arslan · Generated 2026-12-12 from <code>assets/js/schema.js</code> and <code>server/schema.sql</code></p>
+</header>
+
+<div class="facts">
+  <div class="fact"><b>9</b><span>domain entities</span></div>
+  <div class="fact"><b>9</b><span>foreign-key relationships</span></div>
+  <div class="fact"><b>+3</b><span>server tables: users, sessions, settings</span></div>
+  <div class="fact"><b>1 schema</b><span>shared by browser and server code</span></div>
+</div>
+
+<div class="two">
+  <div class="card"><h3>Two storage levels, one model</h3>
+    <ul>
+      <li><b>Guest mode:</b> data lives in the browser. A relational layer (<code>assets/js/db.js</code>) on top of LocalStorage enforces primary keys, foreign keys, CHECK rules and cascades.</li>
+      <li><b>Account mode:</b> after sign-up every change is synced to <b>SQLite</b> on the Node.js server (<code>data/unitask.db</code>). Each row also gets a <code>user_id</code>.</li>
+      <li>Both levels read column names, types and rules from <code>schema.js</code>, so they cannot drift apart.</li>
+    </ul>
+  </div>
+  <div class="card"><h3>How to read the diagram</h3>
+    <div class="legend" style="flex-direction:column;align-items:flex-start;gap:6px">
+      <span><svg width="80" height="18" class="erd" style="width:80px;display:inline"><g class="rel cascade"><polyline fill="none" points="4,9 74,9"/><line x1="13" y1="2" x2="13" y2="16"/><line x1="19" y1="2" x2="19" y2="16"/><line x1="61" y1="9" x2="74" y2="17"/><line x1="61" y1="9" x2="74" y2="9"/><line x1="61" y1="9" x2="74" y2="1"/><circle cx="53" cy="9" r="4.2" class="ring"/></g></svg> exactly one parent → zero or many children; deleting the parent deletes the children (CASCADE)</span>
+      <span><svg width="80" height="18" class="erd" style="width:80px;display:inline"><g class="rel setnull"><polyline fill="none" points="4,9 74,9"/><line x1="13" y1="2" x2="13" y2="16"/><circle cx="23" cy="9" r="4.2" class="ring"/><line x1="61" y1="9" x2="74" y2="17"/><line x1="61" y1="9" x2="74" y2="9"/><line x1="61" y1="9" x2="74" y2="1"/><circle cx="53" cy="9" r="4.2" class="ring"/></g></svg> optional parent → zero or many children; deleting the parent sets the FK to NULL</span>
+      <span><b style="color:#b7791f">PK</b> primary key · <b style="color:#2a63d6">FK</b> foreign key · <b>bold</b> column = NOT NULL</span>
+      <span>Dashed entity = system table without foreign keys</span>
+    </div>
+  </div>
+</div>
+
+<h2 style="margin-top:16px">Entities at a glance</h2>
+<table><thead><tr><th>Entity</th><th>Purpose</th><th>Parents</th></tr></thead><tbody>
+<tr><td><b>courses</b></td><td>The subjects a student takes this semester. The central parent table: classes, grades, tasks, notes and focus sessions all point to it.</td><td>—</td></tr><tr><td><b>tasks</b></td><td>Assignments, exams, projects and readings with a deadline, priority and status. Shown on Dashboard, Tasks, Board and Calendar.</td><td>courses</td></tr><tr><td><b>subtasks</b></td><td>Checklist items inside one task. They only exist together with their task.</td><td>tasks</td></tr><tr><td><b>classes</b></td><td>Recurring weekly timetable slots (lectures, practices, labs, seminars) of a course.</td><td>courses</td></tr><tr><td><b>notes</b></td><td>Study notes in Markdown-like text, optionally linked to a course and/or a task, with tags and pinning.</td><td>courses, tasks</td></tr><tr><td><b>grades</b></td><td>Marks received in a course. score × weight builds the current course grade and GPA.</td><td>courses</td></tr><tr><td><b>study_blocks</b></td><td>Time blocks the student plans on a concrete date to work on a task (Planner page, calendar, .ics export).</td><td>tasks</td></tr><tr><td><b>focus_sessions</b></td><td>Finished Pomodoro / focus-timer sessions. Feed the study-time statistics, streaks and heatmap.</td><td>tasks, courses</td></tr><tr><td><b>activity</b></td><td>Audit log written automatically by the data layer (&quot;Recent activity&quot; feed). Keeps the last 200 rows.</td><td>—</td></tr>
+</tbody></table>
+
+<section class="wide">
+  <h2>ER diagram</h2>
+  <p class="foot" style="margin:0 0 6px">Crow's-foot notation. Every table also has <code>created_at</code> and <code>updated_at</code> (activity: <code>created_at</code> only); they are omitted here and listed in the data dictionary.</p>
+  <svg viewBox="-6 -6 1042 674" xmlns="http://www.w3.org/2000/svg" class="erd main"><g class="rel cascade"><polyline points="107,266 107,160" fill="none"/><line x1="100" y1="257" x2="114" y2="257"/><line x1="100" y1="251" x2="114" y2="251"/><line x1="107" y1="173" x2="115" y2="160"/><line x1="107" y1="173" x2="107" y2="160"/><line x1="107" y1="173" x2="99" y2="160"/><circle cx="107" cy="181" r="4.2" class="ring"/><rect x="80" y="200" width="54" height="16" rx="8" class="pill"/><text x="107" y="211.6" text-anchor="middle" class="pilltext">CASCADE</text></g><g class="rel cascade"><polyline points="107,408 107,512" fill="none"/><line x1="114" y1="417" x2="100" y2="417"/><line x1="114" y1="423" x2="100" y2="423"/><line x1="107" y1="499" x2="99" y2="512"/><line x1="107" y1="499" x2="107" y2="512"/><line x1="107" y1="499" x2="115" y2="512"/><circle cx="107" cy="491" r="4.2" class="ring"/><rect x="80" y="462" width="54" height="16" rx="8" class="pill"/><text x="107" y="473.6" text-anchor="middle" class="pilltext">CASCADE</text></g><g class="rel setnull"><polyline points="214,336 544,336" fill="none"/><line x1="223" y1="329" x2="223" y2="343"/><circle cx="233" cy="336" r="4.2" class="ring"/><line x1="531" y1="336" x2="544" y2="344"/><line x1="531" y1="336" x2="544" y2="336"/><line x1="531" y1="336" x2="544" y2="328"/><circle cx="523" cy="336" r="4.2" class="ring"/><rect x="351" y="328" width="56" height="16" rx="8" class="pill"/><text x="379" y="339.6" text-anchor="middle" class="pilltext">SET NULL</text></g><g class="rel setnull"><polyline points="214,290 243,290 243,110 272,110" fill="none"/><line x1="223" y1="283" x2="223" y2="297"/><circle cx="233" cy="290" r="4.2" class="ring"/><line x1="259" y1="110" x2="272" y2="118"/><line x1="259" y1="110" x2="272" y2="110"/><line x1="259" y1="110" x2="272" y2="102"/><circle cx="251" cy="110" r="4.2" class="ring"/><rect x="215" y="192" width="56" height="16" rx="8" class="pill"/><text x="243" y="203.6" text-anchor="middle" class="pilltext">SET NULL</text></g><g class="rel setnull"><polyline points="214,380 243,380 243,580 272,580" fill="none"/><line x1="223" y1="373" x2="223" y2="387"/><circle cx="233" cy="380" r="4.2" class="ring"/><line x1="259" y1="580" x2="272" y2="588"/><line x1="259" y1="580" x2="272" y2="580"/><line x1="259" y1="580" x2="272" y2="572"/><circle cx="251" cy="580" r="4.2" class="ring"/><rect x="215" y="462" width="56" height="16" rx="8" class="pill"/><text x="243" y="473.6" text-anchor="middle" class="pilltext">SET NULL</text></g><g class="rel setnull"><polyline points="544,250 515,250 515,130 486,130" fill="none"/><line x1="535" y1="257" x2="535" y2="243"/><circle cx="525" cy="250" r="4.2" class="ring"/><line x1="499" y1="130" x2="486" y2="122"/><line x1="499" y1="130" x2="486" y2="130"/><line x1="499" y1="130" x2="486" y2="138"/><circle cx="507" cy="130" r="4.2" class="ring"/><rect x="487" y="182" width="56" height="16" rx="8" class="pill"/><text x="515" y="193.6" text-anchor="middle" class="pilltext">SET NULL</text></g><g class="rel setnull"><polyline points="544,420 515,420 515,560 486,560" fill="none"/><line x1="535" y1="427" x2="535" y2="413"/><circle cx="525" cy="420" r="4.2" class="ring"/><line x1="499" y1="560" x2="486" y2="552"/><line x1="499" y1="560" x2="486" y2="560"/><line x1="499" y1="560" x2="486" y2="568"/><circle cx="507" cy="560" r="4.2" class="ring"/><rect x="487" y="482" width="56" height="16" rx="8" class="pill"/><text x="515" y="493.6" text-anchor="middle" class="pilltext">SET NULL</text></g><g class="rel cascade"><polyline points="758,250 787,250 787,70 816,70" fill="none"/><line x1="767" y1="243" x2="767" y2="257"/><line x1="773" y1="243" x2="773" y2="257"/><line x1="803" y1="70" x2="816" y2="78"/><line x1="803" y1="70" x2="816" y2="70"/><line x1="803" y1="70" x2="816" y2="62"/><circle cx="795" cy="70" r="4.2" class="ring"/><rect x="760" y="152" width="54" height="16" rx="8" class="pill"/><text x="787" y="163.6" text-anchor="middle" class="pilltext">CASCADE</text></g><g class="rel setnull"><polyline points="758,420 787,420 787,580 816,580" fill="none"/><line x1="767" y1="413" x2="767" y2="427"/><circle cx="777" cy="420" r="4.2" class="ring"/><line x1="803" y1="580" x2="816" y2="588"/><line x1="803" y1="580" x2="816" y2="580"/><line x1="803" y1="580" x2="816" y2="572"/><circle cx="795" cy="580" r="4.2" class="ring"/><rect x="759" y="492" width="56" height="16" rx="8" class="pill"/><text x="787" y="503.6" text-anchor="middle" class="pilltext">SET NULL</text></g><g class="ent"><rect x="0" y="0" width="214" height="160" rx="7" class="box"/><path d="M0 7 a7 7 0 0 1 7 -7 h200 a7 7 0 0 1 7 7 v21 h-214 z" class="head"/><text x="12" y="19" class="title">CLASSES</text><text x="10" y="44.5" class="key pk">PK</text><text x="34" y="44.5" class="col req">id</text><text x="204" y="44.5" class="type" text-anchor="end">id</text><text x="10" y="62.5" class="key fk">FK</text><text x="34" y="62.5" class="col req">course_id</text><text x="204" y="62.5" class="type" text-anchor="end">reference</text><text x="34" y="80.5" class="col req">day</text><text x="204" y="80.5" class="type" text-anchor="end">integer</text><text x="34" y="98.5" class="col req">start_time</text><text x="204" y="98.5" class="type" text-anchor="end">time</text><text x="34" y="116.5" class="col req">end_time</text><text x="204" y="116.5" class="type" text-anchor="end">time</text><text x="34" y="134.5" class="col">kind</text><text x="204" y="134.5" class="type" text-anchor="end">enum</text><text x="34" y="152.5" class="col">location</text><text x="204" y="152.5" class="type" text-anchor="end">string</text></g><g class="ent"><rect x="0" y="266" width="214" height="142" rx="7" class="box"/><path d="M0 273 a7 7 0 0 1 7 -7 h200 a7 7 0 0 1 7 7 v21 h-214 z" class="head"/><text x="12" y="285" class="title">COURSES</text><text x="10" y="310.5" class="key pk">PK</text><text x="34" y="310.5" class="col req">id</text><text x="204" y="310.5" class="type" text-anchor="end">id</text><text x="34" y="328.5" class="col req">name</text><text x="204" y="328.5" class="type" text-anchor="end">string</text><text x="34" y="346.5" class="col">code</text><text x="204" y="346.5" class="type" text-anchor="end">string</text><text x="34" y="364.5" class="col">teacher</text><text x="204" y="364.5" class="type" text-anchor="end">string</text><text x="34" y="382.5" class="col req">color</text><text x="204" y="382.5" class="type" text-anchor="end">colour</text><text x="34" y="400.5" class="col">credits</text><text x="204" y="400.5" class="type" text-anchor="end">integer</text></g><g class="ent"><rect x="0" y="512" width="214" height="124" rx="7" class="box"/><path d="M0 519 a7 7 0 0 1 7 -7 h200 a7 7 0 0 1 7 7 v21 h-214 z" class="head"/><text x="12" y="531" class="title">GRADES</text><text x="10" y="556.5" class="key pk">PK</text><text x="34" y="556.5" class="col req">id</text><text x="204" y="556.5" class="type" text-anchor="end">id</text><text x="10" y="574.5" class="key fk">FK</text><text x="34" y="574.5" class="col req">course_id</text><text x="204" y="574.5" class="type" text-anchor="end">reference</text><text x="34" y="592.5" class="col req">title</text><text x="204" y="592.5" class="type" text-anchor="end">string</text><text x="34" y="610.5" class="col req">score</text><text x="204" y="610.5" class="type" text-anchor="end">decimal</text><text x="34" y="628.5" class="col req">weight</text><text x="204" y="628.5" class="type" text-anchor="end">decimal</text></g><g class="ent"><rect x="272" y="0" width="214" height="160" rx="7" class="box"/><path d="M272 7 a7 7 0 0 1 7 -7 h200 a7 7 0 0 1 7 7 v21 h-214 z" class="head"/><text x="284" y="19" class="title">NOTES</text><text x="282" y="44.5" class="key pk">PK</text><text x="306" y="44.5" class="col req">id</text><text x="476" y="44.5" class="type" text-anchor="end">id</text><text x="282" y="62.5" class="key fk">FK</text><text x="306" y="62.5" class="col">course_id</text><text x="476" y="62.5" class="type" text-anchor="end">reference</text><text x="282" y="80.5" class="key fk">FK</text><text x="306" y="80.5" class="col">task_id</text><text x="476" y="80.5" class="type" text-anchor="end">reference</text><text x="306" y="98.5" class="col req">title</text><text x="476" y="98.5" class="type" text-anchor="end">string</text><text x="306" y="116.5" class="col">content</text><text x="476" y="116.5" class="type" text-anchor="end">string</text><text x="306" y="134.5" class="col">tags</text><text x="476" y="134.5" class="type" text-anchor="end">string[]</text><text x="306" y="152.5" class="col">pinned</text><text x="476" y="152.5" class="type" text-anchor="end">boolean</text></g><g class="ent"><rect x="272" y="496" width="214" height="160" rx="7" class="box"/><path d="M272 503 a7 7 0 0 1 7 -7 h200 a7 7 0 0 1 7 7 v21 h-214 z" class="head"/><text x="284" y="515" class="title">FOCUS_SESSIONS</text><text x="282" y="540.5" class="key pk">PK</text><text x="306" y="540.5" class="col req">id</text><text x="476" y="540.5" class="type" text-anchor="end">id</text><text x="282" y="558.5" class="key fk">FK</text><text x="306" y="558.5" class="col">task_id</text><text x="476" y="558.5" class="type" text-anchor="end">reference</text><text x="282" y="576.5" class="key fk">FK</text><text x="306" y="576.5" class="col">course_id</text><text x="476" y="576.5" class="type" text-anchor="end">reference</text><text x="306" y="594.5" class="col req">minutes</text><text x="476" y="594.5" class="type" text-anchor="end">integer</text><text x="306" y="612.5" class="col req">started_at</text><text x="476" y="612.5" class="type" text-anchor="end">timestamp</text><text x="306" y="630.5" class="col">title</text><text x="476" y="630.5" class="type" text-anchor="end">string</text><text x="306" y="648.5" class="col">ended_at</text><text x="476" y="648.5" class="type" text-anchor="end">timestamp</text></g><g class="ent sys"><rect x="544" y="0" width="214" height="124" rx="7" class="box"/><path d="M544 7 a7 7 0 0 1 7 -7 h200 a7 7 0 0 1 7 7 v21 h-214 z" class="head"/><text x="556" y="19" class="title">ACTIVITY</text><text x="554" y="44.5" class="key pk">PK</text><text x="578" y="44.5" class="col req">id</text><text x="748" y="44.5" class="type" text-anchor="end">id</text><text x="578" y="62.5" class="col req">entity</text><text x="748" y="62.5" class="type" text-anchor="end">enum</text><text x="578" y="80.5" class="col req">entity_id</text><text x="748" y="80.5" class="type" text-anchor="end">string</text><text x="578" y="98.5" class="col req">action</text><text x="748" y="98.5" class="type" text-anchor="end">enum</text><text x="578" y="116.5" class="col">label</text><text x="748" y="116.5" class="type" text-anchor="end">string</text></g><g class="ent"><rect x="544" y="220" width="214" height="232" rx="7" class="box"/><path d="M544 227 a7 7 0 0 1 7 -7 h200 a7 7 0 0 1 7 7 v21 h-214 z" class="head"/><text x="556" y="239" class="title">TASKS</text><text x="554" y="264.5" class="key pk">PK</text><text x="578" y="264.5" class="col req">id</text><text x="748" y="264.5" class="type" text-anchor="end">id</text><text x="554" y="282.5" class="key fk">FK</text><text x="578" y="282.5" class="col">course_id</text><text x="748" y="282.5" class="type" text-anchor="end">reference</text><text x="578" y="300.5" class="col req">title</text><text x="748" y="300.5" class="type" text-anchor="end">string</text><text x="578" y="318.5" class="col">description</text><text x="748" y="318.5" class="type" text-anchor="end">string</text><text x="578" y="336.5" class="col">type</text><text x="748" y="336.5" class="type" text-anchor="end">enum</text><text x="578" y="354.5" class="col">priority</text><text x="748" y="354.5" class="type" text-anchor="end">enum</text><text x="578" y="372.5" class="col">status</text><text x="748" y="372.5" class="type" text-anchor="end">enum</text><text x="578" y="390.5" class="col">due_date</text><text x="748" y="390.5" class="type" text-anchor="end">date</text><text x="578" y="408.5" class="col">due_time</text><text x="748" y="408.5" class="type" text-anchor="end">time</text><text x="578" y="426.5" class="col">estimated_hours</text><text x="748" y="426.5" class="type" text-anchor="end">decimal</text><text x="578" y="444.5" class="col">completed_at</text><text x="748" y="444.5" class="type" text-anchor="end">timestamp</text></g><g class="ent"><rect x="816" y="0" width="214" height="124" rx="7" class="box"/><path d="M816 7 a7 7 0 0 1 7 -7 h200 a7 7 0 0 1 7 7 v21 h-214 z" class="head"/><text x="828" y="19" class="title">SUBTASKS</text><text x="826" y="44.5" class="key pk">PK</text><text x="850" y="44.5" class="col req">id</text><text x="1020" y="44.5" class="type" text-anchor="end">id</text><text x="826" y="62.5" class="key fk">FK</text><text x="850" y="62.5" class="col req">task_id</text><text x="1020" y="62.5" class="type" text-anchor="end">reference</text><text x="850" y="80.5" class="col req">title</text><text x="1020" y="80.5" class="type" text-anchor="end">string</text><text x="850" y="98.5" class="col">done</text><text x="1020" y="98.5" class="type" text-anchor="end">boolean</text><text x="850" y="116.5" class="col">position</text><text x="1020" y="116.5" class="type" text-anchor="end">integer</text></g><g class="ent"><rect x="816" y="512" width="214" height="142" rx="7" class="box"/><path d="M816 519 a7 7 0 0 1 7 -7 h200 a7 7 0 0 1 7 7 v21 h-214 z" class="head"/><text x="828" y="531" class="title">STUDY_BLOCKS</text><text x="826" y="556.5" class="key pk">PK</text><text x="850" y="556.5" class="col req">id</text><text x="1020" y="556.5" class="type" text-anchor="end">id</text><text x="850" y="574.5" class="col req">title</text><text x="1020" y="574.5" class="type" text-anchor="end">string</text><text x="826" y="592.5" class="key fk">FK</text><text x="850" y="592.5" class="col">task_id</text><text x="1020" y="592.5" class="type" text-anchor="end">reference</text><text x="850" y="610.5" class="col req">date</text><text x="1020" y="610.5" class="type" text-anchor="end">date</text><text x="850" y="628.5" class="col req">start_time</text><text x="1020" y="628.5" class="type" text-anchor="end">time</text><text x="850" y="646.5" class="col req">end_time</text><text x="1020" y="646.5" class="type" text-anchor="end">time</text></g><text x="651" y="140" text-anchor="middle" class="note">polymorphic: entity + entity_id → any table, no FK</text></svg>
+  <div class="legend" style="margin-top:6px">
+    <span><svg width="80" height="18" class="erd" style="width:80px;display:inline"><g class="rel cascade"><polyline fill="none" points="4,9 74,9"/><line x1="13" y1="2" x2="13" y2="16"/><line x1="19" y1="2" x2="19" y2="16"/><line x1="61" y1="9" x2="74" y2="17"/><line x1="61" y1="9" x2="74" y2="9"/><line x1="61" y1="9" x2="74" y2="1"/><circle cx="53" cy="9" r="4.2" class="ring"/></g></svg> mandatory parent · ON DELETE CASCADE</span>
+    <span><svg width="80" height="18" class="erd" style="width:80px;display:inline"><g class="rel setnull"><polyline fill="none" points="4,9 74,9"/><line x1="13" y1="2" x2="13" y2="16"/><circle cx="23" cy="9" r="4.2" class="ring"/><line x1="61" y1="9" x2="74" y2="17"/><line x1="61" y1="9" x2="74" y2="9"/><line x1="61" y1="9" x2="74" y2="1"/><circle cx="53" cy="9" r="4.2" class="ring"/></g></svg> optional parent · ON DELETE SET NULL</span>
+    <span><b style="color:#b7791f">PK</b> primary key · <b style="color:#2a63d6">FK</b> foreign key · <b>bold</b> = NOT NULL</span>
+  </div>
+</section>
+
+<section class="page">
+  <h2>Relationships</h2>
+  <p>All relationships are one-to-many. There is no many-to-many table: tags are stored as a JSON array inside <code>notes</code> (a <code>tags</code> / <code>note_tags</code> pair is prepared in <code>docs/schema.sql</code> for a future version).</p>
+  <table><thead><tr><th>Parent</th><th>Child</th><th>FK column</th><th>Card.</th><th>Parent is</th><th>On delete</th><th>Effect</th></tr></thead>
+  <tbody><tr><td><b>courses</b></td><td><b>tasks</b></td><td><code>course_id</code></td>
+        <td>1 : N</td><td>optional (0..1)</td>
+        <td><span class="tag s">SET NULL</span></td>
+        <td>tasks rows stay, <code>course_id</code> becomes NULL</td></tr><tr><td><b>tasks</b></td><td><b>subtasks</b></td><td><code>task_id</code></td>
+        <td>1 : N</td><td>mandatory (1)</td>
+        <td><span class="tag c">CASCADE</span></td>
+        <td>subtasks rows of the deleted task are deleted too</td></tr><tr><td><b>courses</b></td><td><b>classes</b></td><td><code>course_id</code></td>
+        <td>1 : N</td><td>mandatory (1)</td>
+        <td><span class="tag c">CASCADE</span></td>
+        <td>classes rows of the deleted course are deleted too</td></tr><tr><td><b>courses</b></td><td><b>notes</b></td><td><code>course_id</code></td>
+        <td>1 : N</td><td>optional (0..1)</td>
+        <td><span class="tag s">SET NULL</span></td>
+        <td>notes rows stay, <code>course_id</code> becomes NULL</td></tr><tr><td><b>tasks</b></td><td><b>notes</b></td><td><code>task_id</code></td>
+        <td>1 : N</td><td>optional (0..1)</td>
+        <td><span class="tag s">SET NULL</span></td>
+        <td>notes rows stay, <code>task_id</code> becomes NULL</td></tr><tr><td><b>courses</b></td><td><b>grades</b></td><td><code>course_id</code></td>
+        <td>1 : N</td><td>mandatory (1)</td>
+        <td><span class="tag c">CASCADE</span></td>
+        <td>grades rows of the deleted course are deleted too</td></tr><tr><td><b>tasks</b></td><td><b>study_blocks</b></td><td><code>task_id</code></td>
+        <td>1 : N</td><td>optional (0..1)</td>
+        <td><span class="tag s">SET NULL</span></td>
+        <td>study_blocks rows stay, <code>task_id</code> becomes NULL</td></tr><tr><td><b>tasks</b></td><td><b>focus_sessions</b></td><td><code>task_id</code></td>
+        <td>1 : N</td><td>optional (0..1)</td>
+        <td><span class="tag s">SET NULL</span></td>
+        <td>focus_sessions rows stay, <code>task_id</code> becomes NULL</td></tr><tr><td><b>courses</b></td><td><b>focus_sessions</b></td><td><code>course_id</code></td>
+        <td>1 : N</td><td>optional (0..1)</td>
+        <td><span class="tag s">SET NULL</span></td>
+        <td>focus_sessions rows stay, <code>course_id</code> becomes NULL</td></tr></tbody></table>
+
+  <h2 style="margin-top:18px">What happens when you delete</h2>
+  <div class="two">
+    <div class="card"><h3>Delete a course</h3><ul>
+      <li><b>classes</b> and <b>grades</b> of the course are deleted (CASCADE).</li>
+      <li><b>tasks</b>, <b>notes</b> and <b>focus_sessions</b> stay, their <code>course_id</code> becomes NULL.</li>
+      <li>Tasks are only unlinked, so their subtasks stay too.</li></ul></div>
+    <div class="card"><h3>Delete a task</h3><ul>
+      <li>Its <b>subtasks</b> are deleted (CASCADE).</li>
+      <li><b>notes</b>, <b>focus_sessions</b> and <b>study_blocks</b> stay, their <code>task_id</code> becomes NULL.</li>
+      <li>Before deleting, the app calls <code>DB.previewDelete()</code> and shows the user exactly this list.</li></ul></div>
+  </div>
+
+  <h2 style="margin-top:18px">Integrity rules</h2>
+  <table><thead><tr><th>Rule</th><th>Browser (db.js)</th><th>Server (SQLite)</th></tr></thead><tbody>
+    <tr><td>Primary key</td><td>generated <code>prefix_time+random</code>, duplicates rejected</td><td><code>PRIMARY KEY (user_id, id)</code></td></tr>
+    <tr><td>Foreign key</td><td>type <code>ref</code>: parent must exist</td><td>composite <code>FOREIGN KEY (user_id, x_id)</code>, <code>PRAGMA foreign_keys = ON</code></td></tr>
+    <tr><td>NOT NULL, length, range, enum</td><td>validated from <code>schema.js</code> before every write</td><td><code>STRICT</code> tables + <code>CHECK</code> constraints</td></tr>
+    <tr><td>Row rule</td><td><code>check()</code>: end time after start time</td><td><code>CHECK (end_time &gt; start_time)</code></td></tr>
+    <tr><td>ON DELETE SET NULL</td><td>recursive delete plan in <code>DB.remove()</code></td><td><code>BEFORE DELETE</code> triggers (plain SET NULL would also clear <code>user_id</code>)</td></tr>
+    <tr><td>Business rule</td><td>classes / study blocks of one day must not overlap</td><td>—</td></tr>
+    <tr><td>Atomic writes</td><td>backup import is all-or-nothing</td><td>each sync batch runs in one transaction</td></tr>
+  </tbody></table>
+</section>
+
+<section style="margin-top:18px">
+  <h2>Data dictionary</h2>
+  <p>Logical type and the SQLite storage type (grey). Column names are shown in <code>snake_case</code> as in SQL; the JavaScript code uses the same names in camelCase (<code>course_id</code> ↔ <code>courseId</code>).</p>
+  <section class="entity">
+      <h3>courses <span class="meta">id prefix <code>crs_</code></span></h3>
+      <p>The subjects a student takes this semester. The central parent table: classes, grades, tasks, notes and focus sessions all point to it.</p>
+      <table class="dict"><thead><tr><th>Column</th><th>Type</th><th>Constraints</th><th>Meaning</th></tr></thead><tbody><tr><td><code class="pk">id</code></td>
+      <td>id<span class="sql"> TEXT</span></td><td><b>PK</b> · NOT NULL</td>
+      <td>Primary key: prefix + time + random part</td></tr><tr><td><code class="">name</code></td>
+      <td>string<span class="sql"> TEXT</span></td><td>NOT NULL · length 1–80</td>
+      <td>Course name, e.g. &quot;Database Systems&quot;</td></tr><tr><td><code class="">code</code></td>
+      <td>string<span class="sql"> TEXT</span></td><td>length ≤ 20</td>
+      <td>Course code, e.g. &quot;CSE 204&quot;</td></tr><tr><td><code class="">teacher</code></td>
+      <td>string<span class="sql"> TEXT</span></td><td>length ≤ 80</td>
+      <td>Teacher name</td></tr><tr><td><code class="">color</code></td>
+      <td>colour<span class="sql"> TEXT</span></td><td>NOT NULL · #rrggbb · default "#2a78d6"</td>
+      <td>Colour used for the course everywhere in the UI</td></tr><tr><td><code class="">credits</code></td>
+      <td>integer<span class="sql"> INTEGER</span></td><td>0 … 30 · default 5</td>
+      <td>ECTS credits, used for GPA weighting</td></tr><tr><td><code class="">created_at</code></td>
+      <td>timestamp<span class="sql"> TEXT</span></td><td>NOT NULL</td>
+      <td>When the row was created (ISO 8601)</td></tr><tr><td><code class="">updated_at</code></td>
+      <td>timestamp<span class="sql"> TEXT</span></td><td>NOT NULL</td>
+      <td>When the row was last changed (ISO 8601)</td></tr></tbody></table>
+    </section><section class="entity">
+      <h3>tasks <span class="meta">id prefix <code>tsk_</code></span></h3>
+      <p>Assignments, exams, projects and readings with a deadline, priority and status. Shown on Dashboard, Tasks, Board and Calendar.</p>
+      <table class="dict"><thead><tr><th>Column</th><th>Type</th><th>Constraints</th><th>Meaning</th></tr></thead><tbody><tr><td><code class="pk">id</code></td>
+      <td>id<span class="sql"> TEXT</span></td><td><b>PK</b> · NOT NULL</td>
+      <td>Primary key: prefix + time + random part</td></tr><tr><td><code class="fk">course_id</code></td>
+      <td>reference<span class="sql"> TEXT</span></td><td><b>FK</b> → courses.id, ON DELETE SET NULL</td>
+      <td>Course the task belongs to (optional)</td></tr><tr><td><code class="">title</code></td>
+      <td>string<span class="sql"> TEXT</span></td><td>NOT NULL · length 1–120</td>
+      <td>Short task title</td></tr><tr><td><code class="">description</code></td>
+      <td>string<span class="sql"> TEXT</span></td><td>length ≤ 2000</td>
+      <td>Details</td></tr><tr><td><code class="">type</code></td>
+      <td>enum<span class="sql"> TEXT</span></td><td>IN (assignment, exam, project, reading, other) · default "assignment"</td>
+      <td>Kind of work</td></tr><tr><td><code class="">priority</code></td>
+      <td>enum<span class="sql"> TEXT</span></td><td>IN (low, medium, high) · default "medium"</td>
+      <td>Importance</td></tr><tr><td><code class="">status</code></td>
+      <td>enum<span class="sql"> TEXT</span></td><td>IN (todo, in_progress, done) · default "todo"</td>
+      <td>Workflow column (Board page)</td></tr><tr><td><code class="">due_date</code></td>
+      <td>date<span class="sql"> TEXT</span></td><td>YYYY-MM-DD</td>
+      <td>Deadline date</td></tr><tr><td><code class="">due_time</code></td>
+      <td>time<span class="sql"> TEXT</span></td><td>HH:MM</td>
+      <td>Deadline time</td></tr><tr><td><code class="">estimated_hours</code></td>
+      <td>decimal<span class="sql"> REAL</span></td><td>0 … 500</td>
+      <td>Planned effort in hours</td></tr><tr><td><code class="">completed_at</code></td>
+      <td>timestamp<span class="sql"> TEXT</span></td><td></td>
+      <td>Set automatically when status becomes done, cleared on reopen</td></tr><tr><td><code class="">created_at</code></td>
+      <td>timestamp<span class="sql"> TEXT</span></td><td>NOT NULL</td>
+      <td>When the row was created (ISO 8601)</td></tr><tr><td><code class="">updated_at</code></td>
+      <td>timestamp<span class="sql"> TEXT</span></td><td>NOT NULL</td>
+      <td>When the row was last changed (ISO 8601)</td></tr></tbody></table>
+    </section><section class="entity">
+      <h3>subtasks <span class="meta">id prefix <code>sub_</code></span></h3>
+      <p>Checklist items inside one task. They only exist together with their task.</p>
+      <table class="dict"><thead><tr><th>Column</th><th>Type</th><th>Constraints</th><th>Meaning</th></tr></thead><tbody><tr><td><code class="pk">id</code></td>
+      <td>id<span class="sql"> TEXT</span></td><td><b>PK</b> · NOT NULL</td>
+      <td>Primary key: prefix + time + random part</td></tr><tr><td><code class="fk">task_id</code></td>
+      <td>reference<span class="sql"> TEXT</span></td><td><b>FK</b> → tasks.id, ON DELETE CASCADE · NOT NULL</td>
+      <td>Parent task</td></tr><tr><td><code class="">title</code></td>
+      <td>string<span class="sql"> TEXT</span></td><td>NOT NULL · length 1–120</td>
+      <td>Checklist item text</td></tr><tr><td><code class="">done</code></td>
+      <td>boolean<span class="sql"> INTEGER</span></td><td>0 / 1 · default false</td>
+      <td>Ticked or not</td></tr><tr><td><code class="">position</code></td>
+      <td>integer<span class="sql"> INTEGER</span></td><td>≥ 0 · default 0</td>
+      <td>Order inside the checklist</td></tr><tr><td><code class="">created_at</code></td>
+      <td>timestamp<span class="sql"> TEXT</span></td><td>NOT NULL</td>
+      <td>When the row was created (ISO 8601)</td></tr><tr><td><code class="">updated_at</code></td>
+      <td>timestamp<span class="sql"> TEXT</span></td><td>NOT NULL</td>
+      <td>When the row was last changed (ISO 8601)</td></tr></tbody></table>
+    </section><section class="entity">
+      <h3>classes <span class="meta">id prefix <code>cls_</code> · Row CHECK: end_time &gt; start_time</span></h3>
+      <p>Recurring weekly timetable slots (lectures, practices, labs, seminars) of a course.</p>
+      <table class="dict"><thead><tr><th>Column</th><th>Type</th><th>Constraints</th><th>Meaning</th></tr></thead><tbody><tr><td><code class="pk">id</code></td>
+      <td>id<span class="sql"> TEXT</span></td><td><b>PK</b> · NOT NULL</td>
+      <td>Primary key: prefix + time + random part</td></tr><tr><td><code class="fk">course_id</code></td>
+      <td>reference<span class="sql"> TEXT</span></td><td><b>FK</b> → courses.id, ON DELETE CASCADE · NOT NULL</td>
+      <td>Course of this class</td></tr><tr><td><code class="">day</code></td>
+      <td>integer<span class="sql"> INTEGER</span></td><td>NOT NULL · 1 … 7</td>
+      <td>1 = Monday … 7 = Sunday</td></tr><tr><td><code class="">start_time</code></td>
+      <td>time<span class="sql"> TEXT</span></td><td>NOT NULL · HH:MM</td>
+      <td>Start time</td></tr><tr><td><code class="">end_time</code></td>
+      <td>time<span class="sql"> TEXT</span></td><td>NOT NULL · HH:MM</td>
+      <td>End time; CHECK end_time &gt; start_time</td></tr><tr><td><code class="">kind</code></td>
+      <td>enum<span class="sql"> TEXT</span></td><td>IN (lecture, practice, lab, seminar) · default "lecture"</td>
+      <td>Type of class</td></tr><tr><td><code class="">location</code></td>
+      <td>string<span class="sql"> TEXT</span></td><td>length ≤ 60</td>
+      <td>Room or building</td></tr><tr><td><code class="">created_at</code></td>
+      <td>timestamp<span class="sql"> TEXT</span></td><td>NOT NULL</td>
+      <td>When the row was created (ISO 8601)</td></tr><tr><td><code class="">updated_at</code></td>
+      <td>timestamp<span class="sql"> TEXT</span></td><td>NOT NULL</td>
+      <td>When the row was last changed (ISO 8601)</td></tr></tbody></table>
+    </section><section class="entity">
+      <h3>notes <span class="meta">id prefix <code>nte_</code></span></h3>
+      <p>Study notes in Markdown-like text, optionally linked to a course and/or a task, with tags and pinning.</p>
+      <table class="dict"><thead><tr><th>Column</th><th>Type</th><th>Constraints</th><th>Meaning</th></tr></thead><tbody><tr><td><code class="pk">id</code></td>
+      <td>id<span class="sql"> TEXT</span></td><td><b>PK</b> · NOT NULL</td>
+      <td>Primary key: prefix + time + random part</td></tr><tr><td><code class="fk">course_id</code></td>
+      <td>reference<span class="sql"> TEXT</span></td><td><b>FK</b> → courses.id, ON DELETE SET NULL</td>
+      <td>Linked course (optional)</td></tr><tr><td><code class="fk">task_id</code></td>
+      <td>reference<span class="sql"> TEXT</span></td><td><b>FK</b> → tasks.id, ON DELETE SET NULL</td>
+      <td>Linked task (optional)</td></tr><tr><td><code class="">title</code></td>
+      <td>string<span class="sql"> TEXT</span></td><td>NOT NULL · length 1–120</td>
+      <td>Note title</td></tr><tr><td><code class="">content</code></td>
+      <td>string<span class="sql"> TEXT</span></td><td>length ≤ 20000</td>
+      <td>Note text</td></tr><tr><td><code class="">tags</code></td>
+      <td>string[]<span class="sql"> TEXT</span></td><td>JSON array</td>
+      <td>Lower-case unique tags (JSON array)</td></tr><tr><td><code class="">pinned</code></td>
+      <td>boolean<span class="sql"> INTEGER</span></td><td>0 / 1 · default false</td>
+      <td>Pinned to the top / Dashboard</td></tr><tr><td><code class="">created_at</code></td>
+      <td>timestamp<span class="sql"> TEXT</span></td><td>NOT NULL</td>
+      <td>When the row was created (ISO 8601)</td></tr><tr><td><code class="">updated_at</code></td>
+      <td>timestamp<span class="sql"> TEXT</span></td><td>NOT NULL</td>
+      <td>When the row was last changed (ISO 8601)</td></tr></tbody></table>
+    </section><section class="entity">
+      <h3>grades <span class="meta">id prefix <code>grd_</code> · not written to the activity log</span></h3>
+      <p>Marks received in a course. score × weight builds the current course grade and GPA.</p>
+      <table class="dict"><thead><tr><th>Column</th><th>Type</th><th>Constraints</th><th>Meaning</th></tr></thead><tbody><tr><td><code class="pk">id</code></td>
+      <td>id<span class="sql"> TEXT</span></td><td><b>PK</b> · NOT NULL</td>
+      <td>Primary key: prefix + time + random part</td></tr><tr><td><code class="fk">course_id</code></td>
+      <td>reference<span class="sql"> TEXT</span></td><td><b>FK</b> → courses.id, ON DELETE CASCADE · NOT NULL</td>
+      <td>Course the mark belongs to</td></tr><tr><td><code class="">title</code></td>
+      <td>string<span class="sql"> TEXT</span></td><td>NOT NULL · length 1–80</td>
+      <td>What was graded, e.g. &quot;Midterm&quot;</td></tr><tr><td><code class="">score</code></td>
+      <td>decimal<span class="sql"> REAL</span></td><td>NOT NULL · 0 … 100</td>
+      <td>Result in percent</td></tr><tr><td><code class="">weight</code></td>
+      <td>decimal<span class="sql"> REAL</span></td><td>NOT NULL · 0.5 … 100 · default 10</td>
+      <td>Share of the final course grade, %</td></tr><tr><td><code class="">created_at</code></td>
+      <td>timestamp<span class="sql"> TEXT</span></td><td>NOT NULL</td>
+      <td>When the row was created (ISO 8601)</td></tr><tr><td><code class="">updated_at</code></td>
+      <td>timestamp<span class="sql"> TEXT</span></td><td>NOT NULL</td>
+      <td>When the row was last changed (ISO 8601)</td></tr></tbody></table>
+    </section><section class="entity">
+      <h3>study_blocks <span class="meta">id prefix <code>blk_</code> · Row CHECK: end_time &gt; start_time</span></h3>
+      <p>Time blocks the student plans on a concrete date to work on a task (Planner page, calendar, .ics export).</p>
+      <table class="dict"><thead><tr><th>Column</th><th>Type</th><th>Constraints</th><th>Meaning</th></tr></thead><tbody><tr><td><code class="pk">id</code></td>
+      <td>id<span class="sql"> TEXT</span></td><td><b>PK</b> · NOT NULL</td>
+      <td>Primary key: prefix + time + random part</td></tr><tr><td><code class="">title</code></td>
+      <td>string<span class="sql"> TEXT</span></td><td>NOT NULL · length 1–120</td>
+      <td>What the student plans to do</td></tr><tr><td><code class="fk">task_id</code></td>
+      <td>reference<span class="sql"> TEXT</span></td><td><b>FK</b> → tasks.id, ON DELETE SET NULL</td>
+      <td>Task the block is for (optional)</td></tr><tr><td><code class="">date</code></td>
+      <td>date<span class="sql"> TEXT</span></td><td>NOT NULL · YYYY-MM-DD</td>
+      <td>Calendar date</td></tr><tr><td><code class="">start_time</code></td>
+      <td>time<span class="sql"> TEXT</span></td><td>NOT NULL · HH:MM</td>
+      <td>Start time</td></tr><tr><td><code class="">end_time</code></td>
+      <td>time<span class="sql"> TEXT</span></td><td>NOT NULL · HH:MM</td>
+      <td>End time; CHECK end_time &gt; start_time</td></tr><tr><td><code class="">created_at</code></td>
+      <td>timestamp<span class="sql"> TEXT</span></td><td>NOT NULL</td>
+      <td>When the row was created (ISO 8601)</td></tr><tr><td><code class="">updated_at</code></td>
+      <td>timestamp<span class="sql"> TEXT</span></td><td>NOT NULL</td>
+      <td>When the row was last changed (ISO 8601)</td></tr></tbody></table>
+    </section><section class="entity">
+      <h3>focus_sessions <span class="meta">id prefix <code>fcs_</code> · not written to the activity log</span></h3>
+      <p>Finished Pomodoro / focus-timer sessions. Feed the study-time statistics, streaks and heatmap.</p>
+      <table class="dict"><thead><tr><th>Column</th><th>Type</th><th>Constraints</th><th>Meaning</th></tr></thead><tbody><tr><td><code class="pk">id</code></td>
+      <td>id<span class="sql"> TEXT</span></td><td><b>PK</b> · NOT NULL</td>
+      <td>Primary key: prefix + time + random part</td></tr><tr><td><code class="fk">task_id</code></td>
+      <td>reference<span class="sql"> TEXT</span></td><td><b>FK</b> → tasks.id, ON DELETE SET NULL</td>
+      <td>Task worked on (optional)</td></tr><tr><td><code class="fk">course_id</code></td>
+      <td>reference<span class="sql"> TEXT</span></td><td><b>FK</b> → courses.id, ON DELETE SET NULL</td>
+      <td>Course the minutes count for (optional)</td></tr><tr><td><code class="">minutes</code></td>
+      <td>integer<span class="sql"> INTEGER</span></td><td>NOT NULL · 1 … 600</td>
+      <td>Length of the session</td></tr><tr><td><code class="">started_at</code></td>
+      <td>timestamp<span class="sql"> TEXT</span></td><td>NOT NULL</td>
+      <td>Start of the session</td></tr><tr><td><code class="">title</code></td>
+      <td>string<span class="sql"> TEXT</span></td><td>length ≤ 120</td>
+      <td>Free-text label of the session</td></tr><tr><td><code class="">ended_at</code></td>
+      <td>timestamp<span class="sql"> TEXT</span></td><td></td>
+      <td>End of the session</td></tr><tr><td><code class="">created_at</code></td>
+      <td>timestamp<span class="sql"> TEXT</span></td><td>NOT NULL</td>
+      <td>When the row was created (ISO 8601)</td></tr><tr><td><code class="">updated_at</code></td>
+      <td>timestamp<span class="sql"> TEXT</span></td><td>NOT NULL</td>
+      <td>When the row was last changed (ISO 8601)</td></tr></tbody></table>
+    </section><section class="entity">
+      <h3>activity <span class="meta">id prefix <code>act_</code> · system table, max 200 rows</span></h3>
+      <p>Audit log written automatically by the data layer (&quot;Recent activity&quot; feed). Keeps the last 200 rows.</p>
+      <table class="dict"><thead><tr><th>Column</th><th>Type</th><th>Constraints</th><th>Meaning</th></tr></thead><tbody><tr><td><code class="pk">id</code></td>
+      <td>id<span class="sql"> TEXT</span></td><td><b>PK</b> · NOT NULL</td>
+      <td>Primary key: prefix + time + random part</td></tr><tr><td><code class="">entity</code></td>
+      <td>enum<span class="sql"> TEXT</span></td><td>NOT NULL · IN (courses, tasks, subtasks, classes, notes, studyBlocks, focusSessions)</td>
+      <td>Which table the event is about</td></tr><tr><td><code class="">entity_id</code></td>
+      <td>string<span class="sql"> TEXT</span></td><td>NOT NULL</td>
+      <td>Id of that row (polymorphic, no FK)</td></tr><tr><td><code class="">action</code></td>
+      <td>enum<span class="sql"> TEXT</span></td><td>NOT NULL · IN (created, updated, completed, reopened, deleted)</td>
+      <td>What happened</td></tr><tr><td><code class="">label</code></td>
+      <td>string<span class="sql"> TEXT</span></td><td>length ≤ 140</td>
+      <td>Readable title at the moment of the event</td></tr><tr><td><code class="">created_at</code></td>
+      <td>timestamp<span class="sql"> TEXT</span></td><td>NOT NULL</td>
+      <td>When the row was created (ISO 8601)</td></tr></tbody></table>
+    </section>
+</section>
+
+<section class="page">
+  <h2>Server database (SQLite)</h2>
+  <p>The Node.js server (<code>npm start</code>) stores accounts and their data in <code>data/unitask.db</code> using the built-in <code>node:sqlite</code> module. On top of the nine domain tables it adds three tables, and every domain row belongs to a user.</p>
+  <svg viewBox="-6 -6 742 318" xmlns="http://www.w3.org/2000/svg" class="erd small"><g class="ent "><rect x="250" y="0" width="230" height="106" rx="7" class="box"/><path d="M250 7 a7 7 0 0 1 7 -7 h216 a7 7 0 0 1 7 7 v21 h-230 z" class="head"/><text x="262" y="19" class="title">USERS</text><text x="260" y="44.5" class="key pk">PK</text><text x="284" y="44.5" class="col req">id</text><text x="470" y="44.5" class="type" text-anchor="end">text</text><text x="260" y="62.5" class="key uk">UK</text><text x="284" y="62.5" class="col req">email</text><text x="470" y="62.5" class="type" text-anchor="end">text, NOCASE</text><text x="284" y="80.5" class="col req">password_hash</text><text x="470" y="80.5" class="type" text-anchor="end">scrypt</text><text x="284" y="98.5" class="col req">created_at</text><text x="470" y="98.5" class="type" text-anchor="end">timestamp</text></g><g class="ent "><rect x="0" y="10" width="200" height="88" rx="7" class="box"/><path d="M0 17 a7 7 0 0 1 7 -7 h186 a7 7 0 0 1 7 7 v21 h-200 z" class="head"/><text x="12" y="29" class="title">SESSIONS</text><text x="10" y="54.5" class="key pk">PK</text><text x="34" y="54.5" class="col req">token_hash</text><text x="190" y="54.5" class="type" text-anchor="end">sha256</text><text x="10" y="72.5" class="key fk">FK</text><text x="34" y="72.5" class="col req">user_id</text><text x="190" y="72.5" class="type" text-anchor="end">reference</text><text x="34" y="90.5" class="col req">expires_at</text><text x="190" y="90.5" class="type" text-anchor="end">unix ms</text></g><g class="ent "><rect x="530" y="10" width="200" height="70" rx="7" class="box"/><path d="M530 17 a7 7 0 0 1 7 -7 h186 a7 7 0 0 1 7 7 v21 h-200 z" class="head"/><text x="542" y="29" class="title">SETTINGS</text><text x="540" y="54.5" class="key pk">PK,FK</text><text x="582" y="54.5" class="col req">user_id</text><text x="720" y="54.5" class="type" text-anchor="end">reference</text><text x="564" y="72.5" class="col req">data</text><text x="720" y="72.5" class="type" text-anchor="end">JSON object</text></g><g class="ent stack"><rect x="195" y="190" width="340" height="88" rx="7" class="box"/><path d="M195 197 a7 7 0 0 1 7 -7 h326 a7 7 0 0 1 7 7 v21 h-340 z" class="head"/><text x="207" y="209" class="title">EVERY DOMAIN TABLE  (×9)</text><text x="205" y="234.5" class="key pk">PK,FK</text><text x="247" y="234.5" class="col req">user_id</text><text x="525" y="234.5" class="type" text-anchor="end">reference</text><text x="205" y="252.5" class="key pk">PK</text><text x="229" y="252.5" class="col req">id</text><text x="525" y="252.5" class="type" text-anchor="end">text</text><text x="229" y="270.5" class="col req">… columns from the dictionary</text><text x="525" y="270.5" class="type" text-anchor="end"></text></g><text x="365" y="300" text-anchor="middle" class="note">courses · tasks · subtasks · classes · notes · grades · study_blocks · focus_sessions · activity</text><g class="rel cascade"><polyline fill="none" points="250,50 200,50"/><line x1="241" y1="57" x2="241" y2="43"/><line x1="235" y1="57" x2="235" y2="43"/><line x1="213" y1="50" x2="200" y2="42"/><line x1="213" y1="50" x2="200" y2="50"/><line x1="213" y1="50" x2="200" y2="58"/><circle cx="221" cy="50" r="4.2" class="ring"/></g><g class="rel cascade"><polyline fill="none" points="480,50 530,50"/><line x1="489" y1="43" x2="489" y2="57"/><line x1="495" y1="43" x2="495" y2="57"/><line x1="521" y1="57" x2="521" y2="43"/><circle cx="511" cy="50" r="4.2" class="ring"/></g><g class="rel cascade"><polyline fill="none" points="365,112 365,190"/><line x1="372" y1="121" x2="358" y2="121"/><line x1="372" y1="127" x2="358" y2="127"/><line x1="365" y1="177" x2="357" y2="190"/><line x1="365" y1="177" x2="365" y2="190"/><line x1="365" y1="177" x2="373" y2="190"/><circle cx="365" cy="169" r="4.2" class="ring"/></g></svg>
+  <table><thead><tr><th>Table</th><th>Columns</th><th>Purpose</th></tr></thead><tbody>
+    <tr><td><b>users</b></td><td><code>id</code> PK, <code>email</code> UNIQUE NOCASE, <code>password_hash</code>, <code>created_at</code></td><td>Accounts. Passwords are stored only as a salted <b>scrypt</b> hash.</td></tr>
+    <tr><td><b>sessions</b></td><td><code>token_hash</code> PK, <code>user_id</code> FK, <code>expires_at</code></td><td>Sign-in sessions (30 days). Only the SHA-256 of the token is stored, so a stolen database does not reveal live tokens.</td></tr>
+    <tr><td><b>settings</b></td><td><code>user_id</code> PK/FK, <code>data</code> JSON</td><td>One row per user: theme, name, week start, working hours, notifications.</td></tr>
+  </tbody></table>
+  <div class="two" style="margin-top:12px">
+    <div class="card"><h3>Isolation between users</h3><ul>
+      <li>Every key is composite: <code>(user_id, id)</code>.</li>
+      <li>Foreign keys include <code>user_id</code>, so a task can never point to another student's course.</li>
+      <li>Deleting a user removes all of their rows (<code>ON DELETE CASCADE</code> from <code>users</code>).</li></ul></div>
+    <div class="card"><h3>Sync protocol</h3><ul>
+      <li>The browser queues each write and sends it to <code>POST /api/sync</code>; offline changes are sent later.</li>
+      <li>The server applies a batch in <b>one transaction</b>: one broken constraint rolls back the whole batch (HTTP 400).</li>
+      <li><code>GET /api/data</code> returns all tables of the signed-in user.</li></ul></div>
+  </div>
+  <h2 style="margin-top:16px">Demo database</h2>
+  <p><code>database/unitask-demo.db</code> is created by <code>npm run db:demo</code> (<code>npm run db:seed</code> fills <code>data/unitask.db</code> for the running server). Demo account: <b>demo@unitask.app</b> / <b>demo1234</b>. It can be opened in DB Browser for SQLite or DBeaver.</p>
+  <table><thead><tr><th>users</th><th>courses</th><th>tasks</th><th>subtasks</th><th>classes</th><th>notes</th><th>grades</th><th>study_blocks</th><th>focus_sessions</th><th>activity</th></tr></thead><tbody><tr><td><b>1</b></td><td><b>5</b></td><td><b>22</b></td><td><b>13</b></td><td><b>11</b></td><td><b>6</b></td><td><b>13</b></td><td><b>4</b></td><td><b>102</b></td><td><b>14</b></td></tr></tbody></table>
+  <p class="foot">Sources: <code>assets/js/schema.js</code> (model), <code>assets/js/db.js</code> (browser engine), <code>server/schema.sql</code> + <code>server/store.js</code> (SQLite), <code>docs/schema.sql</code> (PostgreSQL version). Regenerate this document with <code>npm run docs:erd</code>.</p>
+</section>
+</body></html>
