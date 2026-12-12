@@ -212,6 +212,8 @@ if (require.main === module) {
   createApp({ dbFile }).listen(port, '0.0.0.0', () => {
     console.log(`UniTask server is running (database: ${path.relative(ROOT, dbFile)})`);
     console.log(`  This computer: http://localhost:${port}`);
+    // inside Docker the container's own IP is useless: the port is published on the host instead
+    if (process.env.UNITASK_IN_DOCKER) return console.log('  Other devices on the same Wi-Fi: http://<this computer\'s IP>:8080');
     let interfaces;
     try { interfaces = os.networkInterfaces(); }
     catch { return; } // LAN discovery may be blocked even when localhost works.

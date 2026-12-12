@@ -1,0 +1,12 @@
+.git
+.gitignore
+.idea
+.vscode
+.DS_Store
+node_modules
+data
+*.db-wal
+*.db-shm
+Dockerfile
+docker-compose.yml
+.dockerignore
